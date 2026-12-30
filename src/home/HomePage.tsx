@@ -29,6 +29,9 @@ export function HomePage() {
         <Link className="button primary" to={isGuest ? '/signup' : '/dashboard'}>
           {isGuest ? 'Create an account' : 'Open the dashboard'}
         </Link>
+        <a className="button" href="/shop.html">
+          Try it in the demo shop
+        </a>
       </p>
       <Demo />
       <section className="home-steps" aria-labelledby="steps-heading">

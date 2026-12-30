@@ -8,10 +8,18 @@ import { useChat } from './useChat';
 
 const MAX_LENGTH = 1000;
 
-/** The whole widget. `onClose` hides it on the website around it. */
-export function ChatWindow({ widgetKey, onClose }: { widgetKey: string; onClose?: () => void }) {
+type Props = {
+  widgetKey: string;
+  /** Stands in the text box at the start. The customer decides whether to send it. */
+  question?: string;
+  /** Hides the widget on the website around it. */
+  onClose?: () => void;
+};
+
+/** The whole widget. */
+export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
   const { state, messages, busy, tryAgain, startNew, send, submitForm } = useChat(widgetKey);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(question.slice(0, MAX_LENGTH));
   const list = useRef<HTMLUListElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const slow = useIsSlow(state.phase === 'opening');
@@ -31,6 +39,21 @@ export function ChatWindow({ widgetKey, onClose }: { widgetKey: string; onClose?
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, [onClose]);
+
+  /** `embed.js` sends this when the website suggests a question in an open chat. */
+  useEffect(() => {
+    const suggest = ({
+      source,
+      data,
+    }: MessageEvent<{ type?: unknown; question?: unknown } | null>) => {
+      if (source !== window.parent || data?.type !== 'ai-support-agent:ask') return;
+      if (typeof data.question !== 'string') return;
+      setText(data.question.slice(0, MAX_LENGTH));
+      input.current?.focus();
+    };
+    window.addEventListener('message', suggest);
+    return () => window.removeEventListener('message', suggest);
+  }, []);
 
   function submit() {
     const message = text.trim();
