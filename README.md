@@ -2,22 +2,21 @@
 
 Dashboard and chat widget for a support agent that answers customers from a business's own documents.
 
-**Status: phase 1 of 8.** There is one page, which shows whether the API and database are working. The dashboard and the chat widget are not built yet.
+**Status: phase 2 of 8.** A business can sign up, log in and open its dashboard, which is still empty. Document upload and the chat widget are not built yet.
 
 - Backend: https://github.com/ranastudent/ai-support-agent-backend
 - Live site: https://ai-support-agent-web.onrender.com
 
 ## Stack
 
-React, TypeScript, Vite, Vitest and Testing Library.
+React, React Router, TypeScript, Vite, Vitest and Testing Library.
 
 ## Run it locally
 
 You need Node.js 24 and the backend running at http://localhost:4000.
 
 1. `npm install`
-2. Copy `.env.example` to `.env`.
-3. `npm run dev` starts the site at http://localhost:5173.
+2. `npm run dev` starts the site at http://localhost:5173.
 
 ## Commands
 
@@ -33,4 +32,6 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 
 ## Deployment
 
-Render static site, deployed from `main` after CI passes. `VITE_API_URL` is set in Render and is visible to every visitor, so it must never hold a secret.
+Render static site, deployed from `main` after CI passes.
+
+The site serves the API under its own address: Render forwards `/api/*` to the backend, and `npm run dev` does the same on your computer. The login cookie then belongs to this site, so browsers that block third-party cookies still accept it.

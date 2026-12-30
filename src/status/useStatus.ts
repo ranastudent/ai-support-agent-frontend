@@ -1,13 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchStatus, type StatusReport } from '../api/client';
+import { GIVE_UP_AFTER_MS, RETRY_EVERY_MS, SLOW_AFTER_MS } from '../api/wake';
 
 export type StatusState =
   { phase: 'checking' | 'waking' | 'unreachable' } | { phase: 'done'; report: StatusReport };
-
-/** The free server sleeps when idle and needs about a minute to wake up. */
-export const SLOW_AFTER_MS = 4_000;
-export const RETRY_EVERY_MS = 5_000;
-export const GIVE_UP_AFTER_MS = 120_000;
 
 export function useStatus() {
   const [state, setState] = useState<StatusState>({ phase: 'checking' });

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GIVE_UP_AFTER_MS, RETRY_EVERY_MS, SLOW_AFTER_MS } from '../api/wake';
 import { StatusPanel } from './StatusPanel';
-import { GIVE_UP_AFTER_MS, RETRY_EVERY_MS, SLOW_AFTER_MS } from './useStatus';
 
 const healthy = { status: 'ok', checks: { database: 'ok', redis: 'disabled' } };
 const degraded = { status: 'degraded', checks: { database: 'down', redis: 'disabled' } };
