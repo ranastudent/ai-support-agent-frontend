@@ -14,8 +14,8 @@ export function HomePage() {
         sources.
       </p>
       <p>
-        This project is being built in public. You can create an account. Document upload and
-        answers are not ready yet.
+        This project is being built in public. You can create an account and upload documents.
+        Answers are not ready yet.
       </p>
       <p className="actions">
         {state.phase === 'guest' ? (
