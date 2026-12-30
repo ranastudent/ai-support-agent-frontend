@@ -370,3 +370,18 @@ it('plays the example on the start page without calling the server', async () =>
   expect(screen.getByText(/the team will get back to you/)).toBeVisible();
   expect(calls.map(({ call }) => call)).toEqual(['GET /status']);
 });
+
+it('jumps to a chapter of the tour', async () => {
+  localStorage.clear();
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  await open('/');
+  await press('A question in Bengali');
+  const video = screen.getByLabelText<HTMLVideoElement>(/^Tour of the demo shop/);
+  expect(video.currentTime).toBe(15);
+  expect(play).toHaveBeenCalledOnce();
+  expect(screen.getByRole('button', { name: 'A question in Bengali' })).toHaveAttribute(
+    'aria-current',
+    'step',
+  );
+  play.mockRestore();
+});

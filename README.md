@@ -2,10 +2,16 @@
 
 Dashboard and chat widget for a support agent that answers customers from a business's own documents.
 
-**Status: phase 5 of 8.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. Customers check an order or leave a ticket through small forms that the AI does not see. The owner has pages for conversations, tickets, orders and usage.
+**Status: complete.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. Customers check an order or leave a ticket through small forms that the AI does not see. The same agent answers in Telegram and Messenger. The owner has pages for documents, channels, conversations, tickets, orders and usage.
 
+[![A recorded tour of the demo shop and the dashboard](public/tour.jpg)](https://ai-support-agent-web.onrender.com/#tour)
+
+- Try the chat: https://ai-support-agent-web.onrender.com/shop.html
+- Watch the tour (about one minute, without sound): https://ai-support-agent-web.onrender.com/#tour
 - Backend: https://github.com/ranastudent/ai-support-agent-backend
 - Live site: https://ai-support-agent-web.onrender.com
+
+The free server sleeps when nobody uses it, so the first answer of the day can take about a minute.
 
 ## Stack
 
@@ -48,7 +54,7 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 - `/shop.html` is the page of an invented tea shop with a live chat. Its business is created by `npm run demo` in the backend repo.
 - The website can suggest a question: `document.dispatchEvent(new CustomEvent('ai-support-agent:ask', { detail: 'Do you deliver?' }))` opens the chat with the text in the box. The visitor decides whether to send it.
 - `/try.html` is a plain page for trying the chat before it goes on a real website.
-- The start page shows saved replies of the live agent. It does not ask the AI, so it works for every visitor.
+- The start page shows saved replies of the live agent. It does not ask the AI, so it works for every visitor. The tour (`public/tour.mp4`) is a recording of the live site.
 
 ## Deployment
 

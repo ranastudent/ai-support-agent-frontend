@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useAuth } from '../auth/auth-context';
 import { StatusPanel } from '../status/StatusPanel';
 import { Demo } from './Demo';
+import { Tour } from './Tour';
 import './home.css';
 
 export function HomePage() {
@@ -34,6 +35,7 @@ export function HomePage() {
         </a>
       </p>
       <Demo />
+      <Tour />
       <section className="home-steps" aria-labelledby="steps-heading">
         <h2 id="steps-heading">From a file to a chat in three steps</h2>
         <ol className="steps">
