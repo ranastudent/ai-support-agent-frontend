@@ -1,0 +1,75 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { errorMessage, type ConversationDetail } from '../api/client';
+import { callAwake } from '../auth/session';
+import { useGuard } from '../auth/useGuard';
+import { useLoad } from '../auth/useLoad';
+import { Bubble } from '../chat/Bubble';
+import '../chat/chat.css';
+import { LoadState } from '../ui/LoadState';
+import { formatTime, REASON_LABELS, STATUS_LABELS } from './labels';
+
+export function Conversation({ id, onChange }: { id: string; onChange: () => Promise<void> }) {
+  const guard = useGuard();
+  const { data, problem, loading, reload } = useLoad<ConversationDetail>(`/conversations/${id}`);
+  const [busy, setBusy] = useState(false);
+  const [changeProblem, setChangeProblem] = useState<string | null>(null);
+
+  async function change(status: 'open' | 'closed') {
+    if (busy) return;
+    setBusy(true);
+    setChangeProblem(null);
+    try {
+      await guard(callAwake(`/conversations/${id}`, { method: 'PATCH', body: { status } }));
+      await Promise.all([reload(), onChange()]);
+    } catch (error) {
+      setChangeProblem(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="panel" aria-label="Conversation">
+      <Link className="back" to="/dashboard/conversations">
+        Back to the list
+      </Link>
+      <LoadState loading={loading} problem={problem} onRetry={reload} />
+      {data && (
+        <>
+          <div className="thread-head">
+            <span>
+              <span className="state" data-status={data.status}>
+                {STATUS_LABELS[data.status]}
+              </span>{' '}
+              Started {formatTime(data.createdAt)}
+            </span>
+            <button
+              type="button"
+              aria-disabled={busy}
+              onClick={() => void change(data.status === 'closed' ? 'open' : 'closed')}
+            >
+              {data.status === 'closed' ? 'Open again' : 'Mark as done'}
+            </button>
+          </div>
+          {changeProblem && (
+            <p role="alert" className="problem">
+              {changeProblem}
+            </p>
+          )}
+          <div className="chat">
+            <ul className="messages">
+              {data.messages.map((message) => (
+                <Bubble key={message.id} message={message}>
+                  {message.handoverReason && (
+                    <small className="reason">{REASON_LABELS[message.handoverReason]}</small>
+                  )}
+                </Bubble>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

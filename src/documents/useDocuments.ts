@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { errorMessage, type DocumentInfo } from '../api/client';
-import { useAuth } from '../auth/auth-context';
-import { isLoggedOut } from '../auth/session';
+import { useGuard } from '../auth/useGuard';
 import * as api from './documents';
 
 export const REFRESH_EVERY_MS = 4_000;
@@ -9,7 +8,7 @@ export const REFRESH_EVERY_MS = 4_000;
 const isWorking = ({ status }: DocumentInfo) => status === 'pending' || status === 'processing';
 
 export function useDocuments() {
-  const { sessionEnded } = useAuth();
+  const guard = useGuard();
   /** Null until the first answer. */
   const [documents, setDocuments] = useState<DocumentInfo[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -26,19 +25,6 @@ export function useDocuments() {
     setProblem(null);
     if (message) setNews(message);
   }, []);
-
-  /** Goes to the login page when the login has ended. */
-  const guard = useCallback(
-    async <T>(request: Promise<T>): Promise<T> => {
-      try {
-        return await request;
-      } catch (error) {
-        if (isLoggedOut(error)) sessionEnded();
-        throw error;
-      }
-    },
-    [sessionEnded],
-  );
 
   const load = useCallback(async () => {
     const started = version.current;

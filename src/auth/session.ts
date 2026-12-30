@@ -89,6 +89,12 @@ export async function callAsUser<T>(...[path, options]: Parameters<typeof callAp
   return callApi<T>(path, { ...options, accessToken: accessToken ?? undefined });
 }
 
+/** The same, for pages that a visitor can open while the server sleeps. */
+export async function callAwake<T>(...request: Parameters<typeof callApi>): Promise<T> {
+  await wakeServer();
+  return callAsUser<T>(...request);
+}
+
 /** Many calls can find an expired token at once. They share one refresh. */
 function refresh(): Promise<void> {
   refreshing ??= callApi<Session>('/auth/refresh', { method: 'POST' })
