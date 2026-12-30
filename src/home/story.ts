@@ -33,7 +33,8 @@ export const STORIES: [Story, ...Story[]] = [
   },
   {
     question: 'Do you repair bags?',
-    answer: 'I am not sure about this, so I have passed your question to the team.',
+    answer:
+      'I am not sure about this. Leave your email or phone number, and the team will get back to you.',
     line: null,
     quote: '',
   },

@@ -5,6 +5,7 @@ import {
   errorMessage,
   type Chat,
   type ChatMessage,
+  type FormInput,
   type SentMessage,
   type StartedChat,
 } from '../api/client';
@@ -68,6 +69,16 @@ async function openChat(key: string) {
 
 const isOver = (error: unknown) => error instanceof ApiError && error.status === 401;
 
+/** Shown at once. After a reload, the message of the server takes its place. */
+const fromCustomer = (text: string): ShownMessage => ({
+  id: crypto.randomUUID(),
+  role: 'customer',
+  text,
+  outcome: null,
+  form: null,
+  sources: [],
+});
+
 export function useChat(key: string) {
   const [state, setState] = useState<State>({ phase: 'opening' });
   const [messages, setMessages] = useState<ShownMessage[]>([]);
@@ -109,12 +120,25 @@ export function useChat(key: string) {
       saveToken(key, null);
       open();
     },
+    /** Throws when the API refuses the form, so the form can show why. */
+    submitForm: async ({ type, body }: FormInput) => {
+      if (state.phase !== 'open') return;
+      const mine = current.current;
+      const { message } = await callApi<SentMessage>(`/chat/${type}`, {
+        method: 'POST',
+        body,
+        accessToken: state.token,
+      });
+      if (mine !== current.current) return;
+      const text = type === 'order' ? body.orderNumber : body.message;
+      setMessages((shown) => [...shown, fromCustomer(text), message]);
+    },
     /** `failedId` is the message that is sent again. */
     send: async (text: string, failedId?: string) => {
       if (state.phase !== 'open' || busy) return;
       const mine = current.current;
-      const id = crypto.randomUUID();
-      const question: ShownMessage = { id, role: 'customer', text, outcome: null, sources: [] };
+      const question = fromCustomer(text);
+      const { id } = question;
       setMessages((shown) => [...shown.filter((message) => message.id !== failedId), question]);
       setBusy(true);
       try {
