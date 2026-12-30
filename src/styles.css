@@ -555,6 +555,33 @@ form > .problem {
   color: var(--muted);
 }
 
+/* Channels ---------------------------------------------------------------- */
+
+.channel-forms {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.channel-forms .panel {
+  margin: 0;
+}
+
+.channel-forms ol {
+  padding-left: 1.25rem;
+}
+
+.stub-body h2 {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 52rem) {
+  .channel-forms {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
 /* Widget settings -------------------------------------------------------- */
 
 .split {

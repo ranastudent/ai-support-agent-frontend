@@ -28,6 +28,7 @@ export function DashboardLayout() {
           </NavLink>
           <NavLink to="/dashboard/documents">Documents</NavLink>
           <NavLink to="/dashboard/widget">Chat widget</NavLink>
+          <NavLink to="/dashboard/channels">Channels</NavLink>
           <NavLink to="/dashboard/conversations">Conversations</NavLink>
           <NavLink to="/dashboard/tickets">Tickets</NavLink>
           <NavLink to="/dashboard/orders">Orders</NavLink>
