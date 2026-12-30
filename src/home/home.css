@@ -112,3 +112,59 @@
     transform: rotate(-1deg);
   }
 }
+
+/* The recorded tour ------------------------------------------------------- */
+
+.tour {
+  margin-top: clamp(3rem, 8vw, 5rem);
+}
+
+.tour-body {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.tour video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--text);
+  border: 1.5px solid var(--line);
+  border-radius: 0.25rem 2.5rem 0.25rem 0.25rem;
+}
+
+.chapters {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.chapters button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border-color: transparent;
+  border-left: 4px solid var(--line);
+  border-radius: 0;
+  transition: border-color 0.25s;
+}
+
+.chapters button:hover {
+  border-left-color: var(--accent);
+}
+
+.chapters button[aria-current] {
+  border-left-color: var(--accent);
+  background: var(--surface);
+}
+
+@media (min-width: 60rem) {
+  .tour-body {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+}
