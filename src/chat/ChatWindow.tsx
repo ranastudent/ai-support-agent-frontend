@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useIsSlow } from '../ui/useIsSlow';
 import { Bubble, Typing } from './Bubble';
+import { ChatForm } from './ChatForm';
 import './chat.css';
 import { chatColors } from './look';
 import { useChat } from './useChat';
@@ -9,7 +10,7 @@ const MAX_LENGTH = 1000;
 
 /** The whole widget. `onClose` hides it on the website around it. */
 export function ChatWindow({ widgetKey, onClose }: { widgetKey: string; onClose?: () => void }) {
-  const { state, messages, busy, tryAgain, startNew, send } = useChat(widgetKey);
+  const { state, messages, busy, tryAgain, startNew, send, submitForm } = useChat(widgetKey);
   const [text, setText] = useState('');
   const list = useRef<HTMLUListElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -83,7 +84,7 @@ export function ChatWindow({ widgetKey, onClose }: { widgetKey: string; onClose?
             message={{ role: 'agent', text: look.welcomeMessage, outcome: null, sources: [] }}
           />
         )}
-        {messages.map((message) => (
+        {messages.map((message, index) => (
           <Bubble key={message.id} message={message}>
             {message.problem && (
               <>
@@ -94,6 +95,9 @@ export function ChatWindow({ widgetKey, onClose }: { widgetKey: string; onClose?
                   Send again
                 </button>
               </>
+            )}
+            {message.form && index === messages.length - 1 && (
+              <ChatForm form={message.form} text={message.text} onSubmit={submitForm} />
             )}
           </Bubble>
         ))}

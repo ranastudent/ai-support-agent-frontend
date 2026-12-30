@@ -262,6 +262,91 @@ export interface paths {
         patch: operations["changeConversation"];
         trace?: never;
     };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The orders of the business, 100 at most */
+        get: operations["listOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a few invented orders to try the order check */
+        post: operations["addDemoOrders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests of customers, newest first, 30 at a time */
+        get: operations["listTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Close a ticket or open it again */
+        patch: operations["changeTicket"];
+        trace?: never;
+    };
+    "/api/v1/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Answers, tokens and limits of the business */
+        get: operations["getUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat": {
         parameters: {
             query?: never;
@@ -291,6 +376,40 @@ export interface paths {
         put?: never;
         /** Send a message and wait for the answer. This can take up to a minute. */
         post: operations["sendMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show an order to the customer who placed it */
+        post: operations["checkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a request to the team */
+        post: operations["openTicket"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1415,7 +1534,7 @@ export interface operations {
                             lastMessageAt: string;
                             /** Format: date-time */
                             createdAt: string;
-                            /** @description The start of the last message */
+                            /** @description The start of the last message of the customer */
                             preview: string;
                         }[];
                         /** @description How many conversations wait for a person */
@@ -1495,6 +1614,13 @@ export interface operations {
                             role: "customer" | "agent";
                             text: string;
                             outcome: ("answered" | "conversation" | "handover") | null;
+                            /** @description A form to show below the message */
+                            form: {
+                                /** @enum {string} */
+                                type: "order" | "ticket";
+                                /** @description An order number, or a message to the team */
+                                value: string | null;
+                            } | null;
                             sources: {
                                 document: string;
                                 page: number | null;
@@ -1502,7 +1628,14 @@ export interface operations {
                             }[];
                             /** Format: date-time */
                             createdAt: string;
-                            handoverReason: ("not_in_documents" | "asked_for_human" | "not_supported" | "ai_unavailable") | null;
+                            handoverReason: ("not_in_documents" | "asked_for_human" | "not_supported" | "ai_unavailable" | "daily_limit") | null;
+                            model: string | null;
+                            latencyMs: number | null;
+                            /** @description Tools the model used, and answers that the checks refused */
+                            tools: {
+                                name: string;
+                                problem: string | null;
+                            }[];
                         }[];
                     };
                 };
@@ -1604,6 +1737,320 @@ export interface operations {
             };
             /** @description `conversation_not_found` */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The orders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        orders: {
+                            /** Format: uuid */
+                            id: string;
+                            number: string;
+                            customerName: string;
+                            email: string;
+                            phone: string;
+                            /** @enum {string} */
+                            status: "processing" | "shipped" | "delivered" | "cancelled";
+                            items: string;
+                            totalTaka: number;
+                            expectedOn: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    addDemoOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All orders */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        orders: {
+                            /** Format: uuid */
+                            id: string;
+                            number: string;
+                            customerName: string;
+                            email: string;
+                            phone: string;
+                            /** @enum {string} */
+                            status: "processing" | "shipped" | "delivered" | "cancelled";
+                            items: string;
+                            totalTaka: number;
+                            expectedOn: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listTickets: {
+        parameters: {
+            query?: {
+                status?: "open" | "closed";
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The tickets */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        tickets: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @description The short number that the customer also sees */
+                            reference: string;
+                            /** Format: uuid */
+                            conversationId: string;
+                            message: string;
+                            contact: string;
+                            /** @enum {string} */
+                            status: "open" | "closed";
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        /** @description How many tickets are open */
+                        open: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description A filter is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    changeTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "open" | "closed";
+                };
+            };
+        };
+        responses: {
+            /** @description Changed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The status is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `ticket_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The usage */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        today: {
+                            answers: number;
+                            /** @description Answers per day. The day ends at midnight UTC. */
+                            limit: number;
+                        };
+                        /** @description The last 14 days, oldest first */
+                        days: {
+                            /** Format: date */
+                            date: string;
+                            answers: number;
+                            aiRequests: number;
+                            inputTokens: number;
+                            outputTokens: number;
+                        }[];
+                        /** @description What the agent did in the last 14 days */
+                        replies: {
+                            answered: number;
+                            conversation: number;
+                            handover: number;
+                            medianMs: number | null;
+                        };
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1766,6 +2213,13 @@ export interface operations {
                             role: "customer" | "agent";
                             text: string;
                             outcome: ("answered" | "conversation" | "handover") | null;
+                            /** @description A form to show below the message */
+                            form: {
+                                /** @enum {string} */
+                                type: "order" | "ticket";
+                                /** @description An order number, or a message to the team */
+                                value: string | null;
+                            } | null;
                             sources: {
                                 document: string;
                                 page: number | null;
@@ -1827,6 +2281,13 @@ export interface operations {
                             role: "customer" | "agent";
                             text: string;
                             outcome: ("answered" | "conversation" | "handover") | null;
+                            /** @description A form to show below the message */
+                            form: {
+                                /** @enum {string} */
+                                type: "order" | "ticket";
+                                /** @description An order number, or a message to the team */
+                                value: string | null;
+                            } | null;
                             sources: {
                                 document: string;
                                 page: number | null;
@@ -1908,6 +2369,229 @@ export interface operations {
             };
             /** @description `chat_unavailable` */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    checkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    orderNumber: string;
+                    contact: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The state of the order */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "open" | "needs_human" | "closed";
+                        message: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            role: "customer" | "agent";
+                            text: string;
+                            outcome: ("answered" | "conversation" | "handover") | null;
+                            /** @description A form to show below the message */
+                            form: {
+                                /** @enum {string} */
+                                type: "order" | "ticket";
+                                /** @description An order number, or a message to the team */
+                                value: string | null;
+                            } | null;
+                            sources: {
+                                document: string;
+                                page: number | null;
+                                quote: string;
+                            }[];
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description A field is missing or wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `chat_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `order_not_found`: the number or the contact is wrong */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many attempts */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    openTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message: string;
+                    contact: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The ticket is saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "open" | "needs_human" | "closed";
+                        message: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            role: "customer" | "agent";
+                            text: string;
+                            outcome: ("answered" | "conversation" | "handover") | null;
+                            /** @description A form to show below the message */
+                            form: {
+                                /** @enum {string} */
+                                type: "order" | "ticket";
+                                /** @description An order number, or a message to the team */
+                                value: string | null;
+                            } | null;
+                            sources: {
+                                document: string;
+                                page: number | null;
+                                quote: string;
+                            }[];
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description A field is missing or wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `chat_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many messages */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

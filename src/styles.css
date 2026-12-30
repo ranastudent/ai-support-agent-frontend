@@ -85,44 +85,6 @@ form {
   margin: 1.5rem 0;
 }
 
-.field {
-  margin-bottom: 1.25rem;
-}
-
-.field label {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-weight: 600;
-}
-
-.field input,
-.field textarea {
-  display: block;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  font: inherit;
-  color: var(--text);
-  background: var(--page);
-  border: 1.5px solid var(--muted);
-  border-radius: 0.625rem;
-}
-
-.field textarea {
-  min-height: 5.5rem;
-  resize: vertical;
-}
-
-.field input[aria-invalid],
-.field textarea[aria-invalid] {
-  border-color: var(--problem);
-}
-
-.field input[type='color'] {
-  width: 4.5rem;
-  padding: 0.25rem;
-}
-
 /* A browser accepts a dropped file on this field by itself, so it is a large target. */
 .field input[type='file'] {
   padding: 1.5rem 1rem;
@@ -147,21 +109,6 @@ form {
   border: 0;
   border-radius: 0.625rem;
   cursor: pointer;
-}
-
-.hint,
-.problem {
-  margin: 0.25rem 0 0;
-  font-size: 0.9375rem;
-}
-
-.hint {
-  min-height: 1.5rem;
-  color: var(--muted);
-}
-
-.problem {
-  color: var(--problem);
 }
 
 form > .problem {
@@ -226,6 +173,7 @@ form > .problem {
 
 .topbar nav {
   display: flex;
+  order: 1;
   flex: 1 1 100%;
   gap: 0.25rem;
   margin: 0 -1.25rem;
@@ -282,6 +230,7 @@ form > .problem {
   }
 
   .topbar nav {
+    order: 0;
     flex: 1;
     flex-direction: column;
     margin: 1rem 0 0;
@@ -519,6 +468,91 @@ form > .problem {
   .inbox[data-open='true'] > .conversation-list {
     display: none;
   }
+}
+
+/* Tickets and orders ----------------------------------------------------- */
+
+.stubs {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A bus ticket: the part on the left tears off along the holes. */
+.stub {
+  display: grid;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  animation: arrive 0.35s ease-out;
+}
+
+.stub-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 3px dotted var(--line);
+}
+
+.stub-side strong {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.stub-side time {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.stub-body {
+  min-width: 0;
+  padding: 0.875rem 1rem 1rem;
+}
+
+.stub-body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.stub-body p + p {
+  margin-top: 0.25rem;
+}
+
+.stub-body .hint {
+  min-height: 0;
+}
+
+.stub-body .actions {
+  margin-top: 0.875rem;
+}
+
+@media (min-width: 40rem) {
+  .stub {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+
+  .stub-side {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    border-right: 3px dotted var(--line);
+    border-bottom: 0;
+  }
+}
+
+.state[data-status='shipped'],
+.state[data-status='delivered'] {
+  color: var(--good);
+}
+
+.state[data-status='cancelled'] {
+  color: var(--muted);
 }
 
 /* Widget settings -------------------------------------------------------- */

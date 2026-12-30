@@ -18,6 +18,7 @@ const message = (changes: Partial<ChatMessage> = {}): ChatMessage => ({
   role: 'agent',
   text: 'It costs 30 taka.',
   outcome: 'answered',
+  form: null,
   sources: [{ document: 'menu.pdf', page: 2, quote: 'Green tea, 30 taka' }],
   createdAt: '2026-12-30T10:00:00.000Z',
   ...changes,
@@ -180,6 +181,74 @@ describe('asking', () => {
     await write('<b>hi</b>');
     expect(screen.getByText('<b>hi</b>')).toBeVisible();
     expect(document.querySelector('img')).toBeNull();
+  });
+});
+
+describe('forms', () => {
+  const contact = () => screen.getByLabelText('Email or phone number');
+  const type = (field: HTMLElement, value: string) =>
+    fireEvent.change(field, { target: { value } });
+  const press = async (name: string) => {
+    fireEvent.click(screen.getByRole('button', { name }));
+    await wait();
+  };
+  const formMessage =
+    (form: ChatMessage['form'], text = 'Enter it below.') =>
+    () =>
+      Response.json({
+        status: 'open',
+        message: message({ text, form, outcome: 'conversation', sources: [] }),
+      });
+
+  it('checks an order, and shows a refusal without losing what was typed', async () => {
+    api['POST /chat/messages'] = formMessage({ type: 'order', value: 'DT-1002' });
+    api['POST /chat/order'] = refusal(404, 'No order matches this.');
+    await open();
+    await write('Where is my order DT-1002?');
+    expect(screen.getByLabelText('Order number')).toHaveValue('DT-1002');
+    type(contact(), 'me@example.com');
+    await press('Check the order');
+    expect(screen.getByRole('alert')).toHaveTextContent('No order matches this.');
+    expect(contact()).toHaveValue('me@example.com');
+
+    api['POST /chat/order'] = () =>
+      Response.json({ status: 'open', message: message({ text: 'It is on the way.' }) });
+    await press('Check the order');
+    expect(calls.at(-1)?.body).toEqual({ orderNumber: 'DT-1002', contact: 'me@example.com' });
+    expect(screen.getByText('It is on the way.')).toBeVisible();
+    expect(screen.queryByLabelText('Order number')).toBeNull();
+    // What proves the order is not repeated in the chat.
+    expect(document.body).not.toHaveTextContent('me@example.com');
+  });
+
+  it('sends a ticket in the language of the chat', async () => {
+    api['POST /chat/messages'] = formMessage({ type: 'ticket', value: 'কাপ ভাঙা' }, 'নিচে লিখুন।');
+    api['POST /chat/ticket'] = () =>
+      Response.json(
+        {
+          error: {
+            code: 'invalid_input',
+            message: 'Some fields need attention.',
+            fields: { contact: 'Enter a full email or phone number.' },
+          },
+        },
+        { status: 400 },
+      );
+    await open();
+    await write('কাপ ভাঙা');
+    await press('টিমের কাছে পাঠান');
+    expect(calls.at(-1)?.body).toEqual({ message: 'কাপ ভাঙা', contact: '' });
+    expect(screen.getByLabelText('ইমেইল বা ফোন নম্বর')).toHaveAccessibleDescription(
+      'Enter a full email or phone number.',
+    );
+  });
+
+  it('shows only the form of the last message', async () => {
+    api['POST /chat/messages'] = formMessage({ type: 'ticket', value: null });
+    await open();
+    await write('one');
+    await write('two');
+    expect(screen.getAllByLabelText('What do you need?')).toHaveLength(1);
   });
 });
 

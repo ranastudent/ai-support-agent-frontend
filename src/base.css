@@ -129,6 +129,60 @@ mark {
   }
 }
 
+/* Fields are in the dashboard and in the widget. */
+.field {
+  margin-bottom: 1.25rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--page);
+  border: 1.5px solid var(--muted);
+  border-radius: 0.625rem;
+}
+
+.field textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.field input[aria-invalid],
+.field textarea[aria-invalid] {
+  border-color: var(--problem);
+}
+
+.field input[type='color'] {
+  width: 4.5rem;
+  padding: 0.25rem;
+}
+
+.hint,
+.problem {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.hint {
+  min-height: 1.5rem;
+  color: var(--muted);
+}
+
+.problem {
+  color: var(--problem);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
