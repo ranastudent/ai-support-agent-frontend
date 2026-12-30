@@ -1,15 +1,40 @@
-import { StatusPanel } from './status/StatusPanel';
+import { Link, Route, Routes } from 'react-router';
+import { AuthProvider } from './auth/AuthProvider';
+import { GuestOnly, LoggedInOnly } from './auth/guards';
+import { LoginPage } from './auth/LoginPage';
+import { SignupPage } from './auth/SignupPage';
+import { DashboardLayout } from './dashboard/DashboardLayout';
+import { OverviewPage } from './dashboard/OverviewPage';
+import { HomePage } from './HomePage';
 
 export function App() {
   return (
+    <AuthProvider>
+      <Routes>
+        <Route index element={<HomePage />} />
+        <Route element={<GuestOnly />}>
+          <Route path="signup" element={<SignupPage />} />
+          <Route path="login" element={<LoginPage />} />
+        </Route>
+        <Route element={<LoggedInOnly />}>
+          <Route path="dashboard" element={<DashboardLayout />}>
+            <Route index element={<OverviewPage />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </AuthProvider>
+  );
+}
+
+function NotFoundPage() {
+  return (
     <main className="page">
-      <h1>AI Support Agent</h1>
-      <p className="lead">
-        A support agent for small businesses that answers from their own documents and shows its
-        sources.
+      <title>Page not found · AI Support Agent</title>
+      <h1>Page not found</h1>
+      <p>
+        <Link to="/">Go to the start page</Link>
       </p>
-      <p>This project is being built in public. Accounts and document upload are not ready yet.</p>
-      <StatusPanel />
     </main>
   );
 }
