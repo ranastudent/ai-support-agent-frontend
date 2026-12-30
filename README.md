@@ -2,14 +2,14 @@
 
 Dashboard and chat widget for a support agent that answers customers from a business's own documents.
 
-**Status: phase 3 of 8.** A business can sign up, log in and manage its documents: upload, see the status, retry and delete. Signup and login also work with Google when it is set up. The answers and the chat widget are not built yet.
+**Status: phase 4 of 8.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. The owner reads all conversations in the dashboard.
 
 - Backend: https://github.com/ranastudent/ai-support-agent-backend
 - Live site: https://ai-support-agent-web.onrender.com
 
 ## Stack
 
-React, React Router, TypeScript, Vite, Vitest and Testing Library.
+React, React Router, TypeScript, Vite, Vitest and Testing Library. The fonts are Baloo Da 2 and Hind Siliguri, which cover Latin and Bengali.
 
 ## Run it locally
 
@@ -30,6 +30,23 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 | `npm run api:types` | Rebuilds the API types from `openapi.json` |
 
 `openapi.json` is a copy of the file with the same name in the backend repo. CI fails when the generated types do not match it.
+
+## The chat widget
+
+```html
+<script
+  async
+  src="https://ai-support-agent-web.onrender.com/embed.js"
+  data-key="w_..."
+  data-color="#c2136b"
+></script>
+```
+
+- `public/embed.js` adds a round button. A click opens `widget.html` in a frame, so the chat and the website cannot touch each other's styles or data.
+- The key is public. The owner can limit the chat to certain websites on the "Chat widget" page.
+- The chat continues after a page reload for 24 hours. A browser that forbids storage inside a frame starts a new chat instead.
+- `/try.html` is a plain page for trying the chat before it goes on a real website.
+- The start page shows an example with fixed texts. It does not ask the AI.
 
 ## Deployment
 

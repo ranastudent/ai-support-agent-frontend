@@ -1,0 +1,114 @@
+.home {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem) 1.25rem 4rem;
+}
+
+.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 6vw, 4rem);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.home h1 {
+  max-width: 20ch;
+  font-size: clamp(2.5rem, 8vw, 5.25rem);
+  line-height: 1.08;
+}
+
+/* Letters of this font leave much room above and below, which a full marker would cover. */
+.home h1 mark {
+  background-position: 0 54%;
+  background-size: 100% 56%;
+  border-radius: 0;
+  animation: headline 1s 0.3s ease-out backwards;
+}
+
+@keyframes headline {
+  from {
+    color: inherit;
+    background-size: 0 56%;
+  }
+}
+
+.demo {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.demo-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.demo-questions h2 {
+  flex: 1 1 100%;
+}
+
+.demo-questions button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 4px 0 var(--accent);
+  transform: translateY(-2px);
+}
+
+.sheet {
+  position: relative;
+  padding: 1.5rem 1.25rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 0.25rem 2.5rem 0.25rem 0.25rem;
+}
+
+.sheet h3 {
+  padding-bottom: 0.75rem;
+  border-bottom: 1.5px solid var(--line);
+}
+
+.sheet p {
+  margin: 0.875rem 0 0;
+}
+
+.sheet p.dim {
+  opacity: 0.55;
+  transition: opacity 0.4s;
+}
+
+.demo-chat {
+  display: flex;
+  min-height: 22rem;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 1.25rem;
+}
+
+.home-steps {
+  margin-top: clamp(3rem, 8vw, 5rem);
+}
+
+@media (min-width: 52rem) {
+  .demo {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .demo-questions {
+    grid-column: 1 / -1;
+  }
+
+  .sheet {
+    align-self: start;
+    transform: rotate(-1deg);
+  }
+}

@@ -3,14 +3,17 @@ import { AuthProvider } from './auth/AuthProvider';
 import { GuestOnly, LoggedInOnly } from './auth/guards';
 import { LoginPage } from './auth/LoginPage';
 import { SignupPage } from './auth/SignupPage';
+import { ConversationsPage } from './conversations/ConversationsPage';
 import { DashboardLayout } from './dashboard/DashboardLayout';
 import { OverviewPage } from './dashboard/OverviewPage';
 import { DocumentsPage } from './documents/DocumentsPage';
-import { HomePage } from './HomePage';
+import { HomePage } from './home/HomePage';
+import { WidgetPage } from './widget/WidgetPage';
 
 export function App() {
   return (
     <AuthProvider>
+      <div className="scallops" aria-hidden="true" />
       <Routes>
         <Route index element={<HomePage />} />
         <Route element={<GuestOnly />}>
@@ -21,6 +24,8 @@ export function App() {
           <Route path="dashboard" element={<DashboardLayout />}>
             <Route index element={<OverviewPage />} />
             <Route path="documents" element={<DocumentsPage />} />
+            <Route path="widget" element={<WidgetPage />} />
+            <Route path="conversations/:id?" element={<ConversationsPage />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />
