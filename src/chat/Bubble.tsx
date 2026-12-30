@@ -3,17 +3,20 @@ import type { ChatMessage } from '../api/client';
 
 type Props = {
   message: Pick<ChatMessage, 'role' | 'text' | 'outcome' | 'sources'>;
+  /** Plays what the customer said. The text below it is what the AI understood. */
+  player?: ReactNode;
   /** Shown below the text, such as a way to send again. */
   children?: ReactNode;
 };
 
 /** One message. Below an answer stand the quotes that prove it. */
-export function Bubble({ message, children }: Props) {
+export function Bubble({ message, player, children }: Props) {
   const { role, text, outcome, sources } = message;
   return (
     <li className="bubble" data-role={role} data-outcome={outcome ?? undefined}>
       <span className="visually-hidden">{role === 'customer' ? 'Customer: ' : 'Assistant: '}</span>
-      <p dir="auto">{text}</p>
+      {player}
+      {text && <p dir="auto">{text}</p>}
       {sources.map(({ document, page, quote }, index) => (
         <details className="source" key={index}>
           <summary>
