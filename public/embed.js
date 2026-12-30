@@ -71,12 +71,18 @@
       frame.title = 'Chat';
       // The chat needs the address of this website to check that it may be shown here.
       frame.referrerPolicy = 'origin';
+      // For voice messages. The browser still asks the visitor first.
+      frame.allow = 'microphone';
       frame.src = address.href;
       root.append(frame);
     }
     if (frame) frame.hidden = !open;
     button.setAttribute('aria-expanded', String(open));
-    if (!open) button.focus();
+    if (!open) {
+      // The chat turns the microphone off.
+      frame?.contentWindow.postMessage({ type: 'ai-support-agent:hidden' }, address.origin);
+      button.focus();
+    }
   }
 
   button.addEventListener('click', () => setOpen(!frame || frame.hidden));
