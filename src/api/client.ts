@@ -12,6 +12,7 @@ export type StartedChat = Json<paths['/api/v1/chat']['post']['responses'][201]>;
 export type Chat = Json<paths['/api/v1/chat/messages']['get']['responses'][200]>;
 export type ChatMessage = Chat['messages'][number];
 export type SentMessage = Json<paths['/api/v1/chat/messages']['post']['responses'][201]>;
+export type SentVoice = Json<paths['/api/v1/chat/voice-messages']['post']['responses'][201]>;
 export type ChannelInfo = Json<paths['/api/v1/channels/telegram']['post']['responses'][201]>;
 export type FormInput =
   | { type: 'order'; body: Json<paths['/api/v1/chat/order']['post']['requestBody']> }
@@ -83,13 +84,19 @@ export async function callApi<T>(path: string, options: Options = {}): Promise<T
       body: isFile || input === undefined ? input : JSON.stringify(input),
       signal: AbortSignal.timeout(isFile ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS),
     });
-    body = response.status === 204 ? undefined : await response.json();
+    body = await readBody(response);
   } catch {
     throw new UnreachableError();
   }
   if (response.ok) return body as T;
   if (isErrorBody(body)) throw new ApiError(response.status, body);
   throw new UnreachableError();
+}
+
+function readBody(response: Response): Promise<unknown> {
+  if (response.status === 204) return Promise.resolve(undefined);
+  const isAudio = response.headers.get('Content-Type')?.startsWith('audio/');
+  return isAudio ? response.blob() : response.json();
 }
 
 function isErrorBody(body: unknown): body is ErrorBody {
