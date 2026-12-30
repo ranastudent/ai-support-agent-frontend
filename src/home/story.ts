@@ -1,12 +1,12 @@
-/** An invented shop. The answers follow its text word for word, as the real agent has to. */
+/** Part of a document of the invented demo shop. */
 export const SHEET = {
-  title: 'Shop policy',
-  name: 'shop-policy.pdf',
+  title: 'Delivery and returns at Meghla Tea House',
+  name: 'delivery-and-returns.txt',
   lines: [
-    'We are open every day from 10 am to 8 pm.',
-    'Delivery inside Dhaka costs 60 taka and takes one or two days.',
-    'You can return shoes within 14 days if they are not worn. Bring the receipt.',
-    'Gift cards cannot be exchanged for cash.',
+    'Inside Dhaka city, delivery costs 60 taka and takes one to two working days.',
+    'Outside Dhaka, delivery costs 130 taka and takes three to five working days.',
+    'Unused cups, teapots and tea sets can be returned within 14 days after delivery, in the original box.',
+    'If something arrives broken, send a photo within 48 hours after delivery.',
   ],
 };
 
@@ -15,26 +15,37 @@ export type Story = {
   answer: string;
   /** The line that proves the answer. Null when no line does. */
   line: number | null;
+  /** The start of that line. */
   quote: string;
 };
 
+/** Replies of the live agent from the evaluation, saved word for word. */
+export const SAVED_ON = '30 December 2026';
 export const STORIES: [Story, ...Story[]] = [
   {
-    question: 'Can I return shoes?',
-    answer: 'Yes, within 14 days, if they are not worn. Please bring the receipt.',
-    line: 2,
-    quote: 'You can return shoes within 14 days if they are not worn.',
-  },
-  {
-    question: 'ঢাকায় ডেলিভারি কত?',
-    answer: 'ঢাকার ভেতরে ডেলিভারি ৬০ টাকা, আর এক থেকে দুই দিন লাগে।',
+    question: 'How much is delivery to Khulna, and how long does it take?',
+    answer: 'Delivery outside Dhaka costs 130 taka and takes three to five working days.',
     line: 1,
-    quote: 'Delivery inside Dhaka costs 60 taka and takes one or two days.',
+    quote: 'Outside Dhaka, delivery costs 130 taka and takes three to five working days.',
   },
   {
-    question: 'Do you repair bags?',
+    question: 'ঢাকার ভেতরে ডেলিভারি চার্জ কত?',
+    answer: 'ঢাকার ভেতরে ডেলিভারি চার্জ ৬০ টাকা।',
+    line: 0,
+    quote: 'Inside Dhaka city, delivery costs 60 taka',
+  },
+  {
+    question: 'Can I send back a tea set that I have not used?',
     answer:
-      'I am not sure about this. Leave your email or phone number, and the team will get back to you.',
+      'Yes, unused tea sets can be returned within 14 days after delivery, as long as they are in their original box.',
+    line: 2,
+    quote:
+      'Unused cups, teapots and tea sets can be returned within 14 days after delivery, in the original box.',
+  },
+  {
+    question: 'Do you sell coffee beans?',
+    answer:
+      'I am not sure about this. Leave your email or phone number below, and the team will get back to you.',
     line: null,
     quote: '',
   },

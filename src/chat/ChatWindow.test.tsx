@@ -31,8 +31,8 @@ let api: Record<string, Handler>;
 const calls: { call: string; body: unknown; token: string | null }[] = [];
 
 const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms));
-const open = async (onClose?: () => void) => {
-  render(<ChatWindow widgetKey="w_1" onClose={onClose} />);
+const open = async (onClose?: () => void, question?: string) => {
+  render(<ChatWindow widgetKey="w_1" question={question} onClose={onClose} />);
   await wait();
 };
 const input = () => screen.getByLabelText('Your message');
@@ -81,6 +81,22 @@ describe('opening', () => {
       call: 'POST /chat',
       body: { key: 'w_1', website: location.origin, timeZone: expect.any(String) as string },
     });
+  });
+
+  it('starts with a suggested question and does not send it', async () => {
+    await open(undefined, 'Do you deliver?');
+    expect(input()).toHaveValue('Do you deliver?');
+    const suggest = (question: unknown, source: Window | null) =>
+      fireEvent(
+        window,
+        new MessageEvent('message', { data: { type: 'ai-support-agent:ask', question }, source }),
+      );
+    suggest('From somewhere else', null);
+    suggest(7, window);
+    expect(input()).toHaveValue('Do you deliver?');
+    suggest('Do you wrap gifts?', window);
+    expect(input()).toHaveValue('Do you wrap gifts?');
+    expect(sent()).toEqual([]);
   });
 
   it('waits for a sleeping server', async () => {

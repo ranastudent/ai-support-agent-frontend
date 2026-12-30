@@ -295,9 +295,9 @@ it('plays the example on the start page without calling the server', async () =>
   localStorage.clear();
   await open('/');
   await act(() => vi.advanceTimersByTimeAsync(1000));
-  const sheet = screen.getByRole('article', { name: 'Document: Shop policy' });
-  expect(within(sheet).getByText(/return shoes within 14 days/).tagName).toBe('MARK');
-  fireEvent.click(screen.getByRole('button', { name: 'Do you repair bags?' }));
+  const sheet = screen.getByRole('article', { name: /^Document: Delivery/ });
+  expect(within(sheet).getByText(/130 taka/).tagName).toBe('MARK');
+  fireEvent.click(screen.getByRole('button', { name: 'Do you sell coffee beans?' }));
   await act(() => vi.advanceTimersByTimeAsync(1000));
   expect(sheet.querySelector('mark')).toBeNull();
   expect(screen.getByText(/the team will get back to you/)).toBeVisible();

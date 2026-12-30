@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Bubble, Typing } from '../chat/Bubble';
 import '../chat/chat.css';
-import { SHEET, STORIES, type Story } from './story';
+import { SAVED_ON, SHEET, STORIES, type Story } from './story';
 
 const THINKING_MS = 900;
 
-/** Shows the idea of the product with fixed texts. Nothing is sent to the server. */
+/**
+ * Shows saved replies of the agent. Nothing is sent to the server, so it also works where the live
+ * chat is not offered.
+ */
 export function Demo() {
   const [story, setStory] = useState<Story>(STORIES[0]);
   const [answered, setAnswered] = useState(false);
@@ -23,9 +26,9 @@ export function Demo() {
 
   const proof = answered ? story.line : null;
   return (
-    <section className="demo" aria-labelledby="demo-heading">
+    <section className="demo" id="saved" aria-labelledby="demo-heading">
       <div className="demo-questions">
-        <h2 id="demo-heading">Ask this shop something</h2>
+        <h2 id="demo-heading">Real answers, saved</h2>
         {STORIES.map((option) => (
           <button
             key={option.question}
@@ -49,8 +52,8 @@ export function Demo() {
         <div className="chat">
           <header className="chat-head">
             <div>
-              <h2>Ask us anything</h2>
-              <p>An example with fixed answers</p>
+              <h2>Meghla Tea House</h2>
+              <p>Answers of the live agent, saved on {SAVED_ON}</p>
             </div>
           </header>
           <ul className="messages" key={story.question} role="log" aria-label="Example chat">
@@ -66,7 +69,7 @@ export function Demo() {
                   sources:
                     story.line === null
                       ? []
-                      : [{ document: SHEET.name, page: 1, quote: story.quote }],
+                      : [{ document: SHEET.name, page: null, quote: story.quote }],
                 }}
               />
             ) : (
