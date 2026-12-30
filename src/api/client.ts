@@ -6,6 +6,14 @@ export type StatusReport = Json<paths['/api/v1/status']['get']['responses'][200]
 export type Session = Json<paths['/api/v1/auth/login']['post']['responses'][200]>;
 export type Account = Json<paths['/api/v1/me']['get']['responses'][200]>;
 export type DocumentInfo = Json<paths['/api/v1/documents']['post']['responses'][201]>;
+export type WidgetSettings = Json<paths['/api/v1/widget-settings']['get']['responses'][200]>;
+export type WidgetChange = Json<paths['/api/v1/widget-settings']['put']['requestBody']>;
+export type StartedChat = Json<paths['/api/v1/chat']['post']['responses'][201]>;
+export type Chat = Json<paths['/api/v1/chat/messages']['get']['responses'][200]>;
+export type ChatMessage = Chat['messages'][number];
+export type SentMessage = Json<paths['/api/v1/chat/messages']['post']['responses'][201]>;
+export type ConversationList = Json<paths['/api/v1/conversations']['get']['responses'][200]>;
+export type ConversationDetail = Json<paths['/api/v1/conversations/{id}']['get']['responses'][200]>;
 export type SignupInput = Json<paths['/api/v1/auth/signup']['post']['requestBody']>;
 export type GoogleLoginInput = Json<paths['/api/v1/auth/google']['post']['requestBody']>;
 export type LoginInput = Json<paths['/api/v1/auth/login']['post']['requestBody']>;
@@ -44,7 +52,7 @@ const REQUEST_TIMEOUT_MS = 60_000;
 const UPLOAD_TIMEOUT_MS = 5 * 60_000;
 
 type Options = {
-  method?: 'GET' | 'POST' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /** A file is sent as it is. Anything else becomes JSON. */
   body?: unknown;
   accessToken?: string;

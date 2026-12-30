@@ -9,7 +9,7 @@ export function DashboardLayout() {
   const { business, user } = state.account;
 
   return (
-    <>
+    <div className="dashboard">
       <header className="topbar">
         <div className="who">
           <strong>{business.name}</strong>
@@ -20,6 +20,8 @@ export function DashboardLayout() {
             Overview
           </NavLink>
           <NavLink to="/dashboard/documents">Documents</NavLink>
+          <NavLink to="/dashboard/widget">Chat widget</NavLink>
+          <NavLink to="/dashboard/conversations">Conversations</NavLink>
         </nav>
         <button
           type="button"
@@ -31,14 +33,14 @@ export function DashboardLayout() {
           Log out
         </button>
       </header>
-      {failed && (
-        <p role="alert" className="problem notice">
-          You are still logged in, because the server did not answer. Please try again.
-        </p>
-      )}
       <main className="page">
+        {failed && (
+          <p role="alert" className="problem">
+            You are still logged in, because the server did not answer. Please try again.
+          </p>
+        )}
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }

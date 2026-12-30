@@ -1,0 +1,197 @@
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ChatMessage, StartedChat } from '../api/client';
+import { resetWakeState, RETRY_EVERY_MS, SLOW_AFTER_MS } from '../api/wake';
+import { ChatWindow } from './ChatWindow';
+import { textOn } from './look';
+
+const look: StartedChat = {
+  token: 'new-token',
+  expiresInSeconds: 86_400,
+  businessName: 'Dhaka Tea House',
+  title: 'Ask us',
+  welcomeMessage: 'Hello! Ask me about tea.',
+  color: '#ffee00',
+};
+const message = (changes: Partial<ChatMessage> = {}): ChatMessage => ({
+  id: crypto.randomUUID(),
+  role: 'agent',
+  text: 'It costs 30 taka.',
+  outcome: 'answered',
+  sources: [{ document: 'menu.pdf', page: 2, quote: 'Green tea, 30 taka' }],
+  createdAt: '2026-12-30T10:00:00.000Z',
+  ...changes,
+});
+const refusal = (status: number, text: string) => () =>
+  Response.json({ error: { code: 'x', message: text } }, { status });
+
+type Handler = (init: RequestInit) => Response | Promise<Response>;
+let api: Record<string, Handler>;
+const calls: { call: string; body: unknown; token: string | null }[] = [];
+
+const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms));
+const open = async (onClose?: () => void) => {
+  render(<ChatWindow widgetKey="w_1" onClose={onClose} />);
+  await wait();
+};
+const input = () => screen.getByLabelText('Your message');
+const write = async (text: string) => {
+  fireEvent.change(input(), { target: { value: text } });
+  fireEvent.keyDown(input(), { key: 'Enter' });
+  await wait();
+};
+const sent = () => calls.filter(({ call }) => call === 'POST /chat/messages');
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  localStorage.clear();
+  resetWakeState();
+  calls.length = 0;
+  api = {
+    'GET /status': () =>
+      Response.json({ status: 'ok', checks: { database: 'ok', redis: 'disabled' } }),
+    'POST /chat': () => Response.json(look, { status: 201 }),
+    'GET /chat/messages': () => Response.json({ status: 'open', messages: [] }),
+    'POST /chat/messages': () => Response.json({ status: 'open', message: message() }),
+  };
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+    const call = `${init.method ?? 'GET'} ${url.replace('/api/v1', '')}`;
+    calls.push({
+      call,
+      body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined,
+      token: new Headers(init.headers).get('Authorization'),
+    });
+    return api[call]?.(init);
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('opening', () => {
+  it('shows the look of the business and tells the API where it is', async () => {
+    await open();
+    expect(screen.getByRole('heading', { name: 'Ask us' })).toBeVisible();
+    expect(screen.getByText('Hello! Ask me about tea.')).toBeVisible();
+    expect(input()).toHaveFocus();
+    expect(calls[1]).toMatchObject({
+      call: 'POST /chat',
+      body: { key: 'w_1', website: location.origin, timeZone: expect.any(String) as string },
+    });
+  });
+
+  it('waits for a sleeping server', async () => {
+    const awake = api['GET /status'];
+    api['GET /status'] = () => Promise.reject(new TypeError('asleep'));
+    await open();
+    await wait(SLOW_AFTER_MS);
+    expect(screen.getByText(/waking up/)).toBeVisible();
+    if (awake) api['GET /status'] = awake;
+    await wait(RETRY_EVERY_MS);
+    expect(input()).toBeVisible();
+  });
+
+  it('shows why it cannot open and can try again', async () => {
+    const works = api['POST /chat'];
+    api['POST /chat'] = refusal(403, 'This chat may not be used on this website.');
+    await open();
+    expect(screen.getByRole('alert')).toHaveTextContent('may not be used on this website');
+    if (works) api['POST /chat'] = works;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await wait();
+    expect(input()).toBeVisible();
+  });
+
+  it('continues the earlier chat, and starts a new one on request', async () => {
+    localStorage.setItem('chat:w_1', 'old-token');
+    api['GET /chat/messages'] = () =>
+      Response.json({ status: 'open', messages: [message({ text: 'An earlier answer' })] });
+    await open();
+    expect(screen.getByText('An earlier answer')).toBeVisible();
+    await write('And now?');
+    expect(sent()[0]?.token).toBe('Bearer old-token');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
+    await wait();
+    expect(screen.queryByText('An earlier answer')).toBeNull();
+    await write('Hello');
+    expect(sent()[1]?.token).toBe('Bearer new-token');
+  });
+
+  it('starts a new chat when the earlier one has ended', async () => {
+    localStorage.setItem('chat:w_1', 'old-token');
+    api['GET /chat/messages'] = refusal(401, 'This chat has ended.');
+    await open();
+    await write('Hello');
+    expect(sent()[0]?.token).toBe('Bearer new-token');
+  });
+});
+
+describe('asking', () => {
+  it('shows the answer with the quote behind it', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    api['POST /chat/messages'] = () => new Promise((resolve) => (answer = resolve));
+    await open();
+    await write('  What does tea cost? ');
+    expect(sent()[0]?.body).toEqual({ text: 'What does tea cost?' });
+    expect(input()).toHaveValue('');
+    expect(screen.getByText('The assistant is writing')).toBeInTheDocument();
+    // A second message has to wait.
+    await write('Hurry');
+    expect(sent()).toHaveLength(1);
+    expect(input()).toHaveValue('Hurry');
+
+    answer(Response.json({ status: 'open', message: message() }));
+    await wait();
+    expect(screen.queryByText('The assistant is writing')).toBeNull();
+    const source = screen.getByText('menu.pdf, page 2').closest('details');
+    expect(within(source as HTMLElement).getByText('Green tea, 30 taka').tagName).toBe('MARK');
+  });
+
+  it('does not send while a word is being put together, or with shift', async () => {
+    await open();
+    fireEvent.change(input(), { target: { value: 'চা' } });
+    fireEvent.keyDown(input(), { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(input(), { key: 'Enter', shiftKey: true });
+    await wait();
+    expect(sent()).toHaveLength(0);
+  });
+
+  it('keeps a message that could not be sent and sends it again', async () => {
+    const works = api['POST /chat/messages'];
+    api['POST /chat/messages'] = refusal(429, 'Too many attempts. Please try again later.');
+    await open();
+    await write('What does tea cost?');
+    expect(screen.getByRole('alert')).toHaveTextContent('Too many attempts');
+    if (works) api['POST /chat/messages'] = works;
+    fireEvent.click(screen.getByRole('button', { name: 'Send again' }));
+    await wait();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getAllByText('What does tea cost?')).toHaveLength(1);
+    expect(screen.getByText('It costs 30 taka.')).toBeVisible();
+  });
+
+  it('shows text of a customer or model only as text', async () => {
+    api['POST /chat/messages'] = () =>
+      Response.json({ status: 'open', message: message({ text: '<img src=x onerror=alert(1)>' }) });
+    await open();
+    await write('<b>hi</b>');
+    expect(screen.getByText('<b>hi</b>')).toBeVisible();
+    expect(document.querySelector('img')).toBeNull();
+  });
+});
+
+it('closes with the button and with Escape', async () => {
+  const onClose = vi.fn();
+  await open(onClose);
+  fireEvent.click(screen.getByRole('button', { name: 'Close the chat' }));
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(onClose).toHaveBeenCalledTimes(2);
+});
+
+it('picks the text color that is easier to read', () => {
+  expect(['#c2136b', '#000000', '#1a56db'].map(textOn)).toEqual(Array(3).fill('#ffffff'));
+  expect(['#ffee00', '#ffffff', '#58dcd3'].map(textOn)).toEqual(Array(3).fill('#000000'));
+});
