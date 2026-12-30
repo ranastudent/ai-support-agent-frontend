@@ -7,6 +7,10 @@ services:
     autoDeployTrigger: checksPass
     buildCommand: npm ci --include=dev && npm run build
     staticPublishPath: ./dist
+    envVars:
+      # Public, not a secret. The backend uses the same id. It is read during the build.
+      - key: VITE_GOOGLE_CLIENT_ID
+        value: 973988480355-f2l8ss6lv8bh8c3h2n8c41ivnt2p250b.apps.googleusercontent.com
     routes:
       # The API must come first. Sharing one address lets the login cookie work in every browser.
       - type: rewrite
