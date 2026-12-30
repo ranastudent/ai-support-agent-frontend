@@ -5,7 +5,7 @@ Dashboard and chat widget for a support agent that answers customers from a busi
 **Status: phase 1 of 8.** There is one page, which shows whether the API and database are working. The dashboard and the chat widget are not built yet.
 
 - Backend: https://github.com/ranastudent/ai-support-agent-backend
-- Live site: not deployed yet
+- Live site: https://ai-support-agent-web.onrender.com
 
 ## Stack
 

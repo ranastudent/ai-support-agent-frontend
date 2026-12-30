@@ -9,7 +9,7 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_URL
-        value: https://ai-support-agent-api.onrender.com
+        value: https://ai-support-agent-api-21ay.onrender.com
     routes:
       - type: rewrite
         source: /*
