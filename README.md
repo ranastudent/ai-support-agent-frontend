@@ -2,7 +2,7 @@
 
 Dashboard and chat widget for a support agent that answers customers from a business's own documents.
 
-**Status: phase 2 of 8.** A business can sign up, log in and open its dashboard, which is still empty. Signup and login also work with Google when it is set up. Document upload and the chat widget are not built yet.
+**Status: phase 3 of 8.** A business can sign up, log in and manage its documents: upload, see the status, retry and delete. Signup and login also work with Google when it is set up. The answers and the chat widget are not built yet.
 
 - Backend: https://github.com/ranastudent/ai-support-agent-backend
 - Live site: https://ai-support-agent-web.onrender.com

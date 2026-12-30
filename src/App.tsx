@@ -5,6 +5,7 @@ import { LoginPage } from './auth/LoginPage';
 import { SignupPage } from './auth/SignupPage';
 import { DashboardLayout } from './dashboard/DashboardLayout';
 import { OverviewPage } from './dashboard/OverviewPage';
+import { DocumentsPage } from './documents/DocumentsPage';
 import { HomePage } from './HomePage';
 
 export function App() {
@@ -19,6 +20,7 @@ export function App() {
         <Route element={<LoggedInOnly />}>
           <Route path="dashboard" element={<DashboardLayout />}>
             <Route index element={<OverviewPage />} />
+            <Route path="documents" element={<DocumentsPage />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

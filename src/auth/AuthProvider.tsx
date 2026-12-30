@@ -46,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await session.logOut();
         setState({ phase: 'guest' });
       },
+      sessionEnded: () => setState({ phase: 'guest' }),
       restore: () => setState({ phase: 'restoring' }),
     }),
     [state],

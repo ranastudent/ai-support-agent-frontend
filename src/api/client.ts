@@ -5,6 +5,7 @@ type Json<T> = T extends { content: { 'application/json': infer Body } } ? Body 
 export type StatusReport = Json<paths['/api/v1/status']['get']['responses'][200]>;
 export type Session = Json<paths['/api/v1/auth/login']['post']['responses'][200]>;
 export type Account = Json<paths['/api/v1/me']['get']['responses'][200]>;
+export type DocumentInfo = Json<paths['/api/v1/documents']['post']['responses'][201]>;
 export type SignupInput = Json<paths['/api/v1/auth/signup']['post']['requestBody']>;
 export type GoogleLoginInput = Json<paths['/api/v1/auth/google']['post']['requestBody']>;
 export type LoginInput = Json<paths['/api/v1/auth/login']['post']['requestBody']>;
@@ -39,13 +40,23 @@ export function errorMessage(error: unknown): string {
 }
 
 const REQUEST_TIMEOUT_MS = 60_000;
+/** Enough for 10 MB on a slow connection. */
+const UPLOAD_TIMEOUT_MS = 5 * 60_000;
 
-type Options = { method?: 'GET' | 'POST'; body?: unknown; accessToken?: string };
+type Options = {
+  method?: 'GET' | 'POST' | 'DELETE';
+  /** A file is sent as it is. Anything else becomes JSON. */
+  body?: unknown;
+  accessToken?: string;
+};
 
 /** The API is served under this site's own address, so the login cookie works in every browser. */
 export async function callApi<T>(path: string, options: Options = {}): Promise<T> {
+  const { body: input } = options;
+  const isFile = input instanceof Blob;
   const headers = new Headers();
-  if (options.body !== undefined) headers.set('Content-Type', 'application/json');
+  if (input !== undefined)
+    headers.set('Content-Type', isFile ? 'application/octet-stream' : 'application/json');
   if (options.accessToken) headers.set('Authorization', `Bearer ${options.accessToken}`);
 
   let response: Response;
@@ -54,8 +65,8 @@ export async function callApi<T>(path: string, options: Options = {}): Promise<T
     response = await fetch(`/api/v1${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      body: isFile || input === undefined ? input : JSON.stringify(input),
+      signal: AbortSignal.timeout(isFile ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS),
     });
     body = response.status === 204 ? undefined : await response.json();
   } catch {
