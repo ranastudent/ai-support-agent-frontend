@@ -2,7 +2,7 @@
 
 Dashboard and chat widget for a support agent that answers customers from a business's own documents.
 
-**Status: phase 4 of 8.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. The owner reads all conversations in the dashboard.
+**Status: phase 5 of 8.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. Customers check an order or leave a ticket through small forms that the AI does not see. The owner has pages for conversations, tickets, orders and usage.
 
 - Backend: https://github.com/ranastudent/ai-support-agent-backend
 - Live site: https://ai-support-agent-web.onrender.com

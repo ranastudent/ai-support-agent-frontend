@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import type { ConversationList, DocumentInfo } from '../api/client';
+import type { ConversationList, DocumentInfo, OrderInfo, TicketList } from '../api/client';
 import { useLoad } from '../auth/useLoad';
 import { ConnectGoogle } from './ConnectGoogle';
 
@@ -9,6 +9,8 @@ const count = (number: number, one: string, many: string) =>
 export function OverviewPage() {
   const documents = useLoad<{ documents: DocumentInfo[] }>('/documents').data?.documents;
   const inbox = useLoad<ConversationList>('/conversations').data;
+  const tickets = useLoad<TicketList>('/tickets').data;
+  const orders = useLoad<{ orders: OrderInfo[] }>('/orders').data?.orders;
   const ready = documents?.filter(({ status }) => status === 'ready').length;
 
   return (
@@ -44,6 +46,28 @@ export function OverviewPage() {
           </p>
           <Link className="button" to="/dashboard/conversations">
             Read conversations
+          </Link>
+        </li>
+        <li>
+          <h2>Tickets</h2>
+          <p>
+            {tickets?.open
+              ? `${count(tickets.open, 'request waits', 'requests wait')} for you.`
+              : 'Customers can leave a request with their email or phone number.'}
+          </p>
+          <Link className="button" to="/dashboard/tickets">
+            See tickets
+          </Link>
+        </li>
+        <li>
+          <h2>Orders</h2>
+          <p>
+            {orders?.length
+              ? `Customers can check ${count(orders.length, 'order', 'orders')} in the chat.`
+              : 'Add demo orders, and ask the chat "Where is my order?".'}
+          </p>
+          <Link className="button" to="/dashboard/orders">
+            See orders
           </Link>
         </li>
       </ol>

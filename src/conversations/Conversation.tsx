@@ -7,7 +7,7 @@ import { useLoad } from '../auth/useLoad';
 import { Bubble } from '../chat/Bubble';
 import '../chat/chat.css';
 import { LoadState } from '../ui/LoadState';
-import { formatTime, REASON_LABELS, STATUS_LABELS } from './labels';
+import { describeWork, formatTime, REASON_LABELS, STATUS_LABELS } from './labels';
 
 export function Conversation({ id, onChange }: { id: string; onChange: () => Promise<void> }) {
   const guard = useGuard();
@@ -63,6 +63,11 @@ export function Conversation({ id, onChange }: { id: string; onChange: () => Pro
                 <Bubble key={message.id} message={message}>
                   {message.handoverReason && (
                     <small className="reason">{REASON_LABELS[message.handoverReason]}</small>
+                  )}
+                  {message.model && (
+                    <small className="reason">
+                      {describeWork(message.tools, message.model, message.latencyMs)}
+                    </small>
                   )}
                 </Bubble>
               ))}

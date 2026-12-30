@@ -140,6 +140,49 @@
   color: var(--muted);
 }
 
+/* A slip of paper that the customer fills in. */
+.chat-form {
+  margin: 0.75rem 0 0.25rem;
+  padding: 0.875rem;
+  white-space: normal;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.bubble:has(.chat-form) {
+  width: 88%;
+}
+
+.chat-form .field {
+  margin-bottom: 0.75rem;
+}
+
+.chat-form .field textarea {
+  min-height: 4rem;
+  field-sizing: content;
+}
+
+.chat-form .hint {
+  font-size: 0.875rem;
+}
+
+.chat-form button {
+  width: 100%;
+  margin: 0;
+  color: var(--on-chat);
+  background: var(--chat);
+  border-color: var(--chat);
+}
+
+.chat-form .problem {
+  color: var(--problem);
+}
+
+.chat-form .problem + button {
+  margin-top: 0.75rem;
+}
+
 .typing {
   display: flex;
   gap: 0.3125rem;
