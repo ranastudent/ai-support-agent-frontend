@@ -19,6 +19,7 @@ export function DashboardLayout() {
           <NavLink to="/dashboard" end>
             Overview
           </NavLink>
+          <NavLink to="/dashboard/documents">Documents</NavLink>
         </nav>
         <button
           type="button"

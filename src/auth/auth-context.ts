@@ -13,6 +13,8 @@ export type Auth = {
   /** Connects Google to the account that is logged in. */
   linkGoogle: (credential: string) => Promise<void>;
   logOut: () => Promise<void>;
+  /** For a page whose call finds that the login has ended. */
+  sessionEnded: () => void;
   /** Tries again to continue an earlier login. */
   restore: () => void;
 };
