@@ -3,6 +3,7 @@ import { AuthProvider } from './auth/AuthProvider';
 import { GuestOnly, LoggedInOnly } from './auth/guards';
 import { LoginPage } from './auth/LoginPage';
 import { SignupPage } from './auth/SignupPage';
+import { ChannelsPage } from './channels/ChannelsPage';
 import { ConversationsPage } from './conversations/ConversationsPage';
 import { DashboardLayout } from './dashboard/DashboardLayout';
 import { OverviewPage } from './dashboard/OverviewPage';
@@ -28,6 +29,7 @@ export function App() {
             <Route index element={<OverviewPage />} />
             <Route path="documents" element={<DocumentsPage />} />
             <Route path="widget" element={<WidgetPage />} />
+            <Route path="channels" element={<ChannelsPage />} />
             <Route path="conversations/:id?" element={<ConversationsPage />} />
             <Route path="tickets" element={<TicketsPage />} />
             <Route path="orders" element={<OrdersPage />} />
