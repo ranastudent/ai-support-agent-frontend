@@ -3,16 +3,25 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GIVE_UP_AFTER_MS, resetWakeState, RETRY_EVERY_MS, SLOW_AFTER_MS } from './api/wake';
 import { App } from './App';
+import { resetGoogle, type GoogleApi } from './auth/google';
 import { callAsUser } from './auth/session';
 
 const account = {
-  user: { id: 'u1', email: 'owner@shop.com' },
+  user: {
+    id: 'u1',
+    email: 'owner@shop.com',
+    emailVerified: false,
+    hasGoogle: false,
+    hasPassword: true,
+  },
   business: { id: 'b1', name: 'Dhaka Tea House' },
 };
 const session = (accessToken: string) => () =>
   Response.json({ accessToken, expiresInSeconds: 900 });
-const refusal = (status: number, fields?: Record<string, string>) => () =>
-  Response.json({ error: { code: 'x', message: 'The API said no.', fields } }, { status });
+const refusal =
+  (status: number, fields?: Record<string, string>, code = 'x') =>
+  () =>
+    Response.json({ error: { code, message: 'The API said no.', fields } }, { status });
 const asleep = () => {
   throw new TypeError('Failed to fetch');
 };
@@ -39,6 +48,9 @@ const press = async (name: string) => {
 };
 const logIn = async () => {
   await open('/login');
+  await submitLogin();
+};
+const submitLogin = async () => {
   fill('Email', 'owner@shop.com');
   fill('Password', 'long password');
   await press('Log in');
@@ -72,6 +84,7 @@ afterEach(async () => {
   cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('signup', () => {
@@ -201,5 +214,203 @@ describe('logout', () => {
       window.dispatchEvent(new StorageEvent('storage', { key: 'logged-in', newValue: null }));
     });
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
+});
+
+describe('Google', () => {
+  const renderButton = vi.fn<GoogleApi['renderButton']>();
+  const initialize = vi.fn<GoogleApi['initialize']>();
+  const script = () => document.querySelector('script[src^="https://accounts.google.com/"]');
+  /** What Google's script does after the visitor has chosen an account. */
+  const choose = async (credential: string) => {
+    act(() => initialize.mock.lastCall?.[0].callback({ credential }));
+    await wait();
+  };
+  const loadScript = async () => {
+    vi.stubGlobal('google', { accounts: { id: { initialize, renderButton } } });
+    script()?.dispatchEvent(new Event('load'));
+    await wait();
+  };
+  const openWithGoogle = async (path: string) => {
+    await open(path);
+    await loadScript();
+  };
+  const bodyOf = (init: RequestInit) => JSON.parse(init.body as string) as unknown;
+
+  beforeEach(() => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'test-client');
+    api['/auth/google'] = session('token-1');
+    api['/auth/google/link'] = () => new Response(null, { status: 204 });
+  });
+
+  afterEach(() => {
+    script()?.remove();
+    resetGoogle();
+    vi.clearAllMocks();
+  });
+
+  it('is not offered or loaded without a client id', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '');
+    await open('/login');
+    expect(script()).toBeNull();
+    expect(screen.queryByText('or')).not.toBeInTheDocument();
+    await submitLogin();
+    expect(screen.queryByText('Email not verified')).not.toBeInTheDocument();
+    expect(script()).toBeNull();
+  });
+
+  it('is loaded only by pages that show the button, and set up once', async () => {
+    await open('/');
+    expect(script()).toBeNull();
+    cleanup();
+    await openWithGoogle('/login');
+    fireEvent.click(screen.getByRole('link', { name: 'Create an account' }));
+    await wait();
+    expect(renderButton).toHaveBeenCalledTimes(2);
+    expect(initialize).toHaveBeenCalledTimes(1);
+    expect(initialize.mock.lastCall?.[0]).toMatchObject({
+      client_id: 'test-client',
+      ux_mode: 'popup',
+    });
+  });
+
+  it('fits the button to the page, within the widths that Google accepts', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320);
+    await openWithGoogle('/login');
+    for (const space of [900, 100]) {
+      width.mockReturnValue(space);
+      fireEvent(window, new Event('resize'));
+    }
+    expect(renderButton.mock.calls.map(([, options]) => options.width)).toEqual([320, 400, 200]);
+    width.mockRestore();
+  });
+
+  it('says so when the browser blocks the script, and leaves the form usable', async () => {
+    await open('/login');
+    script()?.dispatchEvent(new Event('error'));
+    await wait();
+    expect(screen.getByText(/Google button could not load/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
+  });
+
+  it('logs in a returning visitor', async () => {
+    let sent: unknown;
+    api['/auth/google'] = (init) => {
+      sent = bodyOf(init);
+      return session('token-1')();
+    };
+    await openWithGoogle('/login');
+    await choose('credential-1');
+    expect(sent).toEqual({ credential: 'credential-1' });
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+  });
+
+  it('wakes a sleeping server before it sends the credential', async () => {
+    const awake = api['/status']!;
+    api['/status'] = asleep;
+    await openWithGoogle('/login');
+    await choose('credential-1');
+    await wait(SLOW_AFTER_MS);
+    expect(screen.getByText(/waking up/)).toBeInTheDocument();
+    expect(calls).not.toContain('/auth/google');
+    api['/status'] = awake;
+    await wait(RETRY_EVERY_MS);
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+  });
+
+  it('asks a new visitor for the business name and sends the same credential again', async () => {
+    const sent: unknown[] = [];
+    api['/auth/google'] = (init) => {
+      sent.push(bodyOf(init));
+      return sent.length === 1
+        ? refusal(404, undefined, 'google_account_new')()
+        : session('token-1')();
+    };
+    await openWithGoogle('/signup');
+    await choose('credential-1');
+    expect(screen.getByLabelText('Business name')).toHaveFocus();
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
+    fill('Business name', 'Dhaka Tea House');
+    await press('Create account');
+    expect(sent).toEqual([
+      { credential: 'credential-1' },
+      { credential: 'credential-1', businessName: 'Dhaka Tea House' },
+    ]);
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(JSON.stringify([{ ...localStorage }, { ...sessionStorage }])).not.toContain(
+      'credential-1',
+    );
+  });
+
+  it('returns to the button when the credential has expired', async () => {
+    api['/auth/google'] = refusal(404, undefined, 'google_account_new');
+    await openWithGoogle('/login');
+    await choose('credential-1');
+    api['/auth/google'] = refusal(400, undefined, 'google_login_invalid');
+    fill('Business name', 'Dhaka Tea House');
+    await press('Create account');
+    expect(screen.getByRole('alert')).toHaveTextContent('press the Google button again');
+    expect(renderButton).toHaveBeenCalledTimes(2);
+    api['/auth/google'] = session('token-1');
+    await choose('credential-2');
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+  });
+
+  it('shows why an email with a password cannot log in with Google yet', async () => {
+    api['/auth/google'] = refusal(409, undefined, 'email_has_password');
+    await openWithGoogle('/login');
+    await choose('credential-1');
+    expect(screen.getByRole('alert')).toHaveTextContent('The API said no.');
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
+  });
+
+  it('connects Google to a password account', async () => {
+    let request: RequestInit = {};
+    api['/auth/google/link'] = (init) => {
+      request = init;
+      api['/me'] = () =>
+        Response.json({
+          ...account,
+          user: { ...account.user, emailVerified: true, hasGoogle: true },
+        });
+      return new Response(null, { status: 204 });
+    };
+    await logIn();
+    await loadScript();
+    expect(screen.getByRole('heading', { name: 'Email not verified' })).toBeInTheDocument();
+    await choose('credential-1');
+    expect(bodyOf(request)).toEqual({ credential: 'credential-1' });
+    expect(tokenOf(request)).toBe('Bearer token-1');
+    expect(screen.getByText(/your email is verified/)).toBeInTheDocument();
+    expect(screen.queryByText('Email not verified')).not.toBeInTheDocument();
+  });
+
+  it('keeps the login when connecting is refused', async () => {
+    api['/auth/google/link'] = refusal(409, undefined, 'google_email_differs');
+    await logIn();
+    await loadScript();
+    await choose('credential-1');
+    expect(screen.getByRole('alert')).toHaveTextContent('The API said no.');
+    expect(screen.getByText('Email not verified')).toBeInTheDocument();
+  });
+
+  it('goes to the login page when the login has ended before connecting', async () => {
+    await logIn();
+    await loadScript();
+    api['/auth/google/link'] = refusal(401);
+    api['/auth/refresh'] = refusal(401);
+    await choose('credential-1');
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  it('does not ask a Google account to connect Google', async () => {
+    api['/me'] = () =>
+      Response.json({
+        ...account,
+        user: { ...account.user, emailVerified: true, hasGoogle: true, hasPassword: false },
+      });
+    await logIn();
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.queryByText('Email not verified')).not.toBeInTheDocument();
   });
 });

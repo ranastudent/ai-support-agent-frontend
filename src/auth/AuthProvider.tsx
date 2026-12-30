@@ -32,6 +32,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signUp: async (input) =>
         setState({ phase: 'loggedIn', account: await session.signUp(input) }),
       logIn: async (input) => setState({ phase: 'loggedIn', account: await session.logIn(input) }),
+      logInWithGoogle: async (input) =>
+        setState({ phase: 'loggedIn', account: await session.logInWithGoogle(input) }),
+      linkGoogle: async (credential) => {
+        try {
+          setState({ phase: 'loggedIn', account: await session.linkGoogle(credential) });
+        } catch (error) {
+          if (session.isLoggedOut(error)) setState({ phase: 'guest' });
+          throw error;
+        }
+      },
       logOut: async () => {
         await session.logOut();
         setState({ phase: 'guest' });
