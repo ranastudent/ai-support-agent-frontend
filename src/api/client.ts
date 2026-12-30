@@ -6,6 +6,7 @@ export type StatusReport = Json<paths['/api/v1/status']['get']['responses'][200]
 export type Session = Json<paths['/api/v1/auth/login']['post']['responses'][200]>;
 export type Account = Json<paths['/api/v1/me']['get']['responses'][200]>;
 export type SignupInput = Json<paths['/api/v1/auth/signup']['post']['requestBody']>;
+export type GoogleLoginInput = Json<paths['/api/v1/auth/google']['post']['requestBody']>;
 export type LoginInput = Json<paths['/api/v1/auth/login']['post']['requestBody']>;
 
 type ErrorBody = Json<paths['/api/v1/auth/signup']['post']['responses'][400]>;
@@ -13,11 +14,13 @@ type ErrorBody = Json<paths['/api/v1/auth/signup']['post']['responses'][400]>;
 /** The API answered and said no. The message can be shown to the visitor. */
 export class ApiError extends Error {
   readonly status: number;
+  readonly code: string;
   readonly fields: Record<string, string>;
 
   constructor(status: number, { error }: ErrorBody) {
     super(error.message);
     this.status = status;
+    this.code = error.code;
     this.fields = error.fields ?? {};
   }
 }
@@ -27,6 +30,12 @@ export class UnreachableError extends Error {
   constructor() {
     super('The server did not answer. Please try again.');
   }
+}
+
+/** What to tell the visitor. Anything unexpected gets a general message. */
+export function errorMessage(error: unknown): string {
+  const known = error instanceof ApiError || error instanceof UnreachableError;
+  return known ? error.message : 'Something went wrong. Please try again.';
 }
 
 const REQUEST_TIMEOUT_MS = 60_000;

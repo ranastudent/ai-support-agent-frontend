@@ -2,7 +2,7 @@
 
 Dashboard and chat widget for a support agent that answers customers from a business's own documents.
 
-**Status: phase 2 of 8.** A business can sign up, log in and open its dashboard, which is still empty. Document upload and the chat widget are not built yet.
+**Status: phase 2 of 8.** A business can sign up, log in and open its dashboard, which is still empty. Signup and login also work with Google when it is set up. Document upload and the chat widget are not built yet.
 
 - Backend: https://github.com/ranastudent/ai-support-agent-backend
 - Live site: https://ai-support-agent-web.onrender.com
@@ -16,7 +16,8 @@ React, React Router, TypeScript, Vite, Vitest and Testing Library.
 You need Node.js 24 and the backend running at http://localhost:4000.
 
 1. `npm install`
-2. `npm run dev` starts the site at http://localhost:5173.
+2. Optional: copy `.env.example` to `.env` and set `VITE_GOOGLE_CLIENT_ID` to show the Google button. The client must list `http://localhost:5173` and `http://localhost` as authorized JavaScript origins.
+3. `npm run dev` starts the site at http://localhost:5173.
 
 ## Commands
 
@@ -32,6 +33,6 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 
 ## Deployment
 
-Render static site, deployed from `main` after CI passes.
+Render static site, deployed from `main` after CI passes. `VITE_GOOGLE_CLIENT_ID` is read during the build. Without it, the site has no Google button.
 
 The site serves the API under its own address: Render forwards `/api/*` to the backend, and `npm run dev` does the same on your computer. The login cookie then belongs to this site, so browsers that block third-party cookies still accept it.
