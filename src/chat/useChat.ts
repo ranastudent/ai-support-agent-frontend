@@ -7,11 +7,16 @@ import {
   type ChatMessage,
   type FormInput,
   type SentMessage,
+  type SentVoice,
   type StartedChat,
 } from '../api/client';
 import { wakeServer } from '../api/wake';
 
-export type ShownMessage = Omit<ChatMessage, 'createdAt'> & { problem?: string };
+export type ShownMessage = Omit<ChatMessage, 'createdAt'> & {
+  problem?: string;
+  /** A recording of this visit. An earlier one is loaded from the API. */
+  sound?: Blob;
+};
 
 type State =
   | { phase: 'opening' }
@@ -77,6 +82,7 @@ const fromCustomer = (text: string): ShownMessage => ({
   outcome: null,
   form: null,
   sources: [],
+  voice: false,
 });
 
 export function useChat(key: string) {
@@ -111,6 +117,32 @@ export function useChat(key: string) {
     setRound((value) => value + 1);
   }
 
+  /** Shows the question at once, and later the answer or the problem below it. */
+  async function deliver(
+    question: ShownMessage,
+    failedId: string | undefined,
+    ask: (token: string) => Promise<ShownMessage[]>,
+  ) {
+    if (state.phase !== 'open' || busy) return;
+    const mine = current.current;
+    const { id } = question;
+    setMessages((shown) => [...shown.filter((message) => message.id !== failedId), question]);
+    setBusy(true);
+    try {
+      const news = await ask(state.token);
+      if (mine !== current.current) return;
+      setMessages((shown) => [...shown.filter((message) => message.id !== id), ...news]);
+    } catch (error) {
+      if (mine !== current.current) return;
+      const problem = errorMessage(error);
+      setMessages((shown) =>
+        shown.map((message) => (message.id === id ? { ...message, problem } : message)),
+      );
+    } finally {
+      if (mine === current.current) setBusy(false);
+    }
+  }
+
   return {
     state,
     messages,
@@ -134,29 +166,40 @@ export function useChat(key: string) {
       setMessages((shown) => [...shown, fromCustomer(text), message]);
     },
     /** `failedId` is the message that is sent again. */
-    send: async (text: string, failedId?: string) => {
-      if (state.phase !== 'open' || busy) return;
-      const mine = current.current;
+    send: (text: string, failedId?: string) => {
       const question = fromCustomer(text);
-      const { id } = question;
-      setMessages((shown) => [...shown.filter((message) => message.id !== failedId), question]);
-      setBusy(true);
-      try {
+      return deliver(question, failedId, async (accessToken) => {
         const { message } = await callApi<SentMessage>('/chat/messages', {
           method: 'POST',
           body: { text },
-          accessToken: state.token,
+          accessToken,
         });
-        if (mine === current.current) setMessages((shown) => [...shown, message]);
-      } catch (error) {
-        if (mine !== current.current) return;
-        const problem = errorMessage(error);
-        setMessages((shown) =>
-          shown.map((message) => (message.id === id ? { ...message, problem } : message)),
-        );
-      } finally {
-        if (mine === current.current) setBusy(false);
-      }
+        return [question, message];
+      });
     },
+    /** The text of a recording is known only after the AI has listened to it. */
+    sendVoice: (sound: Blob, failedId?: string) =>
+      deliver({ ...fromCustomer(''), voice: true, sound }, failedId, async (accessToken) => {
+        const { question, message } = await callApi<SentVoice>('/chat/voice-messages', {
+          method: 'POST',
+          body: sound,
+          accessToken,
+        });
+        return [{ ...question, sound }, message];
+      }),
+    /** The words of a recording, for the text box. */
+    transcribe: async (sound: Blob): Promise<string> => {
+      if (state.phase !== 'open') return '';
+      const { text } = await callApi<{ text: string }>('/chat/transcript', {
+        method: 'POST',
+        body: sound,
+        accessToken: state.token,
+      });
+      return text;
+    },
+    loadVoice: (id: string): Promise<Blob> =>
+      callApi<Blob>(`/chat/messages/${id}/voice`, {
+        accessToken: state.phase === 'open' ? state.token : undefined,
+      }),
   };
 }

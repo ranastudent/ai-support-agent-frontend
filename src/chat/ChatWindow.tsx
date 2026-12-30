@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { errorMessage } from '../api/client';
 import { useIsSlow } from '../ui/useIsSlow';
 import { Bubble, Typing } from './Bubble';
 import { ChatForm } from './ChatForm';
 import './chat.css';
+import { Icon } from './Icon';
 import { chatColors } from './look';
+import { canRecord, startRecording, type Recording } from './recorder';
+import { RecorderBar } from './RecorderBar';
 import { useChat } from './useChat';
+import { VoicePlayer } from './VoicePlayer';
 
 const MAX_LENGTH = 1000;
 
@@ -18,7 +23,11 @@ type Props = {
 
 /** The whole widget. */
 export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
-  const { state, messages, busy, tryAgain, startNew, send, submitForm } = useChat(widgetKey);
+  const chat = useChat(widgetKey);
+  const { state, messages, busy, tryAgain, startNew, send, sendVoice, submitForm } = chat;
+  const [recording, setRecording] = useState<Recording | null>(null);
+  const [voiceState, setVoiceState] = useState<'idle' | 'starting' | 'writing'>('idle');
+  const [voiceProblem, setVoiceProblem] = useState<string | null>(null);
   const [text, setText] = useState(question.slice(0, MAX_LENGTH));
   const list = useRef<HTMLUListElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -40,13 +49,15 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
     return () => window.removeEventListener('keydown', close);
   }, [onClose]);
 
-  /** `embed.js` sends this when the website suggests a question in an open chat. */
+  /** `embed.js` sends these: the chat was hidden, or the website suggests a question. */
   useEffect(() => {
     const suggest = ({
       source,
       data,
     }: MessageEvent<{ type?: unknown; question?: unknown } | null>) => {
-      if (source !== window.parent || data?.type !== 'ai-support-agent:ask') return;
+      if (source !== window.parent) return;
+      if (data?.type === 'ai-support-agent:hidden') setRecording(null);
+      if (data?.type !== 'ai-support-agent:ask') return;
       if (typeof data.question !== 'string') return;
       setText(data.question.slice(0, MAX_LENGTH));
       input.current?.focus();
@@ -54,6 +65,43 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
     window.addEventListener('message', suggest);
     return () => window.removeEventListener('message', suggest);
   }, []);
+
+  // The microphone must not stay on when the chat is gone.
+  useEffect(() => () => recording?.cancel(), [recording]);
+
+  // Once the words are there, the customer checks them.
+  const wasWriting = useRef(false);
+  useEffect(() => {
+    if (wasWriting.current && voiceState === 'idle') input.current?.focus();
+    wasWriting.current = voiceState === 'writing';
+  }, [voiceState]);
+
+  async function record() {
+    if (voiceState !== 'idle') return;
+    setVoiceProblem(null);
+    setVoiceState('starting');
+    try {
+      setRecording(await startRecording());
+    } catch (error) {
+      setVoiceProblem(error instanceof Error ? error.message : errorMessage(error));
+    } finally {
+      setVoiceState('idle');
+    }
+  }
+
+  /** The words are added to what is already in the text box. The customer still sends them. */
+  async function writeDown(sound: Blob) {
+    setRecording(null);
+    setVoiceState('writing');
+    try {
+      const words = await chat.transcribe(sound);
+      setText((typed) => [typed.trim(), words].filter(Boolean).join(' ').slice(0, MAX_LENGTH));
+    } catch (error) {
+      setVoiceProblem(errorMessage(error));
+    } finally {
+      setVoiceState('idle');
+    }
+  }
 
   function submit() {
     const message = text.trim();
@@ -78,7 +126,15 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
           <p>{look?.businessName}</p>
         </div>
         {messages.length > 0 && (
-          <button type="button" aria-label="Start a new chat" title="New chat" onClick={startNew}>
+          <button
+            type="button"
+            aria-label="Start a new chat"
+            title="New chat"
+            onClick={() => {
+              setRecording(null);
+              startNew();
+            }}
+          >
             <Icon path="M10 4v12M4 10h12" />
           </button>
         )}
@@ -108,13 +164,32 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
           />
         )}
         {messages.map((message, index) => (
-          <Bubble key={message.id} message={message}>
+          <Bubble
+            key={message.id}
+            message={message}
+            player={
+              message.voice && (
+                <VoicePlayer
+                  load={() =>
+                    message.sound ? Promise.resolve(message.sound) : chat.loadVoice(message.id)
+                  }
+                />
+              )
+            }
+          >
             {message.problem && (
               <>
                 <p className="problem" role="alert">
                   {message.problem}
                 </p>
-                <button type="button" onClick={() => void send(message.text, message.id)}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void (message.sound
+                      ? sendVoice(message.sound, message.id)
+                      : send(message.text, message.id))
+                  }
+                >
                   Send again
                 </button>
               </>
@@ -128,40 +203,67 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
       </ul>
       {look && (
         <>
-          <form
-            className="composer"
-            onSubmit={(event) => {
-              event.preventDefault();
-              submit();
-            }}
-          >
-            <textarea
-              ref={input}
-              rows={1}
-              aria-label="Your message"
-              placeholder="Write a message"
-              maxLength={MAX_LENGTH}
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              onKeyDown={onKeyDown}
+          {voiceProblem && (
+            <p className="problem voice-problem" role="alert">
+              {voiceProblem}
+            </p>
+          )}
+          {recording ? (
+            <RecorderBar
+              recording={recording}
+              busy={busy}
+              onWrite={(sound) => void writeDown(sound)}
+              onSend={(sound) => {
+                setRecording(null);
+                void sendVoice(sound);
+              }}
+              onCancel={() => setRecording(null)}
             />
-            <button type="submit" aria-disabled={busy}>
-              Send
-            </button>
-          </form>
+          ) : (
+            <form
+              className="composer"
+              onSubmit={(event) => {
+                event.preventDefault();
+                submit();
+              }}
+            >
+              <textarea
+                ref={input}
+                rows={1}
+                aria-label="Your message"
+                placeholder={
+                  voiceState === 'writing' ? 'Writing down your words…' : 'Write a message'
+                }
+                maxLength={MAX_LENGTH}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                onKeyDown={onKeyDown}
+              />
+              {canRecord() && (
+                <button
+                  type="button"
+                  className="mic"
+                  aria-label="Speak instead of typing"
+                  title="Speak"
+                  data-state={voiceState}
+                  aria-disabled={voiceState !== 'idle'}
+                  onClick={() => void record()}
+                >
+                  <Icon path="M10 2.5a2.5 2.5 0 0 0-2.5 2.5v4.5a2.5 2.5 0 0 0 5 0V5A2.5 2.5 0 0 0 10 2.5ZM4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" />
+                </button>
+              )}
+              <button type="submit" aria-disabled={busy}>
+                Send
+              </button>
+            </form>
+          )}
           <p className="chat-note">
-            An AI answers and can be wrong. Google processes the messages, so share nothing private.
+            {recording
+              ? 'Google turns your voice into text, so say nothing private. A voice message is deleted after 30 days.'
+              : 'An AI answers and can be wrong. Google processes the messages, so share nothing private.'}
           </p>
         </>
       )}
     </main>
-  );
-}
-
-function Icon({ path }: { path: string }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-      <path d={path} stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" />
-    </svg>
   );
 }

@@ -4,6 +4,13 @@ import type { ChatMessage, StartedChat } from '../api/client';
 import { resetWakeState, RETRY_EVERY_MS, SLOW_AFTER_MS } from '../api/wake';
 import { ChatWindow } from './ChatWindow';
 import { textOn } from './look';
+import { startRecording } from './recorder';
+
+vi.mock('./recorder', async (original) => ({
+  ...(await original<typeof import('./recorder')>()),
+  canRecord: () => true,
+  startRecording: vi.fn(),
+}));
 
 const look: StartedChat = {
   token: 'new-token',
@@ -20,6 +27,7 @@ const message = (changes: Partial<ChatMessage> = {}): ChatMessage => ({
   outcome: 'answered',
   form: null,
   sources: [{ document: 'menu.pdf', page: 2, quote: 'Green tea, 30 taka' }],
+  voice: false,
   createdAt: '2026-12-30T10:00:00.000Z',
   ...changes,
 });
@@ -265,6 +273,79 @@ describe('forms', () => {
     await write('one');
     await write('two');
     expect(screen.getAllByLabelText('What do you need?')).toHaveLength(1);
+  });
+});
+
+describe('voice', () => {
+  const sound = new Blob(['sound'], { type: 'audio/webm' });
+  const cancel = vi.fn();
+  const press = async (name: string) => {
+    fireEvent.click(screen.getByRole('button', { name }));
+    await wait();
+  };
+  const speak = () => press('Speak instead of typing');
+  beforeEach(() => {
+    cancel.mockReset();
+    vi.mocked(startRecording).mockResolvedValue({
+      readLevel: () => 0.5,
+      finish: () => Promise.resolve(sound),
+      cancel,
+    });
+  });
+
+  it('writes the words into the text box and does not send them', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    api['POST /chat/transcript'] = () => new Promise((resolve) => (answer = resolve));
+    await open();
+    fireEvent.change(input(), { target: { value: 'হ্যালো,' } });
+    await speak();
+    expect(screen.getByText(/say nothing private/)).toBeVisible();
+    await press('Turn into text');
+    expect(input()).toHaveAttribute('placeholder', 'Writing down your words…');
+    answer(Response.json({ text: 'চায়ের দাম কত?' }));
+    await wait();
+    expect(input()).toHaveValue('হ্যালো, চায়ের দাম কত?');
+    expect(input()).toHaveFocus();
+    expect(sent()).toEqual([]);
+  });
+
+  it('sends a voice message and shows what the AI understood', async () => {
+    api['POST /chat/voice-messages'] = refusal(503, 'Voice does not work at the moment.');
+    await open();
+    await speak();
+    await press('Send voice');
+    expect(screen.getByRole('alert')).toHaveTextContent('Voice does not work');
+
+    const question = message({ role: 'customer', text: 'Tea price?', voice: true, sources: [] });
+    api['POST /chat/voice-messages'] = () =>
+      Response.json({ status: 'open', message: message(), question });
+    await press('Send again');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Tea price?')).toBeVisible();
+    expect(screen.getAllByRole('button', { name: 'Play the recording' })).toHaveLength(1);
+    expect(screen.getByText('It costs 30 taka.')).toBeVisible();
+  });
+
+  it('stops after one minute and turns the microphone off when the chat is hidden', async () => {
+    await open();
+    await speak();
+    await wait(60_100);
+    expect(screen.getByRole('status')).toHaveTextContent('One minute is the limit');
+    expect(screen.getByRole('timer')).toHaveTextContent('1:00');
+    fireEvent(
+      window,
+      new MessageEvent('message', { data: { type: 'ai-support-agent:hidden' }, source: window }),
+    );
+    expect(cancel).toHaveBeenCalled();
+    expect(input()).toBeVisible();
+  });
+
+  it('explains why the microphone does not work', async () => {
+    vi.mocked(startRecording).mockRejectedValue(new Error('Allow the microphone.'));
+    await open();
+    await speak();
+    expect(screen.getByRole('alert')).toHaveTextContent('Allow the microphone.');
+    expect(input()).toBeVisible();
   });
 });
 
