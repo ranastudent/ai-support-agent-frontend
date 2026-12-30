@@ -4,6 +4,9 @@
  *
  * The chat itself runs in a frame, so it cannot read or change the website, and the styles of
  * the website cannot break it. The frame is loaded when a visitor opens the chat.
+ *
+ * The website can open the chat with a question in the text box. The visitor still sends it:
+ * document.dispatchEvent(new CustomEvent('ai-support-agent:ask', { detail: 'Do you deliver?' }))
  */
 (() => {
   const script = document.currentScript;
@@ -58,8 +61,12 @@
   const button = root.querySelector('button');
   let frame = null;
 
-  function setOpen(open) {
+  function setOpen(open, question) {
+    if (question && frame) {
+      frame.contentWindow.postMessage({ type: 'ai-support-agent:ask', question }, address.origin);
+    }
     if (open && !frame) {
+      if (question) address.searchParams.set('ask', question);
       frame = document.createElement('iframe');
       frame.title = 'Chat';
       // The chat needs the address of this website to check that it may be shown here.
@@ -76,6 +83,10 @@
   window.addEventListener('message', (event) => {
     const ours = frame && event.source === frame.contentWindow && event.origin === address.origin;
     if (ours && event.data === 'ai-support-agent:close') setOpen(false);
+  });
+
+  document.addEventListener('ai-support-agent:ask', ({ detail }) => {
+    if (typeof detail === 'string') setOpen(true, detail);
   });
 
   const show = () => document.body.append(host);

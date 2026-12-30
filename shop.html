@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Meghla Tea House · demo shop</title>
+    <meta
+      name="description"
+      content="An invented tea shop that shows the AI Support Agent on a real page."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/shop/shop.css" />
+  </head>
+  <body>
+    <p class="notice">
+      This shop is invented to show the chat, and nothing is for sale.
+      <a href="/">About the AI Support Agent</a>
+    </p>
+    <header class="top">
+      <p class="name">Meghla Tea House <span lang="bn">মেঘলা</span></p>
+      <nav aria-label="Shop">
+        <a href="#teas">Teas</a>
+        <a href="#ask">Ask us</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <h1>Seven layers, one glass</h1>
+          <p>
+            Tea from Sreemangal, Sylhet and Panchagarh, and the clay cups to drink it from. Take the
+            seven-layer kit home and stir only at the end.
+          </p>
+          <p class="price">Seven-layer tea kit, 10 glasses <strong>990 taka</strong></p>
+        </div>
+        <div class="glass" aria-hidden="true">
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </section>
+
+      <section id="ask" class="ask">
+        <h2>Ask the shop</h2>
+        <p>
+          The answers come from the shop's own files, with the line that proves them. Pick a
+          question and press Send in the chat, or write your own in English, বাংলা or Banglish.
+        </p>
+        <ul id="questions">
+          <li><button type="button">How much is delivery to Khulna?</button></li>
+          <li><button type="button">My green tea always gets bitter. Why?</button></li>
+          <li><button type="button" lang="bn">মাটির কাপে নাম লেখাতে কত লাগে?</button></li>
+          <li><button type="button">Where is my order DT-1002?</button></li>
+          <li><button type="button">My teapot arrived broken</button></li>
+          <li><button type="button">Do you sell coffee beans?</button></li>
+        </ul>
+        <p>
+          For the order, use the email <code>tanvir@example.com</code>. Another email shows nothing.
+        </p>
+        <p id="closed">
+          Visitors in the EEA, Switzerland and the UK cannot use the live chat, because the free AI
+          plan is not offered there. <a href="/#saved">See saved answers instead</a>.
+        </p>
+      </section>
+
+      <section id="teas">
+        <h2>On the shelf</h2>
+        <ul class="shelf">
+          <li style="--tea: #9db83a">
+            <h3>Green tea</h3>
+            <p>Sreemangal. Light and fresh.</p>
+            <p class="price">100g <strong>320 taka</strong></p>
+          </li>
+          <li style="--tea: #6b2413">
+            <h3>Black tea Classic</h3>
+            <p>Sylhet. Strong and dark.</p>
+            <p class="price">200g <strong>240 taka</strong></p>
+          </li>
+          <li style="--tea: #c46a1b">
+            <h3>Masala tea</h3>
+            <p>Panchagarh. Cardamom, ginger and cinnamon.</p>
+            <p class="price">100g <strong>300 taka</strong></p>
+          </li>
+          <li style="--tea: #4d7a4a">
+            <h3>Tulsi herbal tea</h3>
+            <p>Bogura. Without caffeine.</p>
+            <p class="price">80g <strong>260 taka</strong></p>
+          </li>
+          <li style="--tea: #e0a21c">
+            <h3>Honey from the Sundarbans</h3>
+            <p>Khulna. Dark and rich.</p>
+            <p class="price">250g <strong>450 taka</strong></p>
+          </li>
+          <li style="--tea: #b8562f">
+            <h3>Clay cup set</h3>
+            <p>Dhamrai. Six cups of 150 ml.</p>
+            <p class="price">6 pieces <strong>650 taka</strong></p>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer>
+      <p>
+        The chat was added to this page with one script tag.
+        <a href="/signup">Add it to your own page</a>
+      </p>
+    </footer>
+    <script type="module" src="/src/shop/shop.ts"></script>
+    <script
+      async
+      src="/embed.js"
+      data-key="w_7rhEDbSQouhhZiySFTyPjDL_"
+      data-color="#8c2f12"
+    ></script>
+  </body>
+</html>
