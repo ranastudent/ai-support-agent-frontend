@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react';
-import { ApiError, UnreachableError } from '../api/client';
+import { ApiError, errorMessage } from '../api/client';
 import { wakeServer } from '../api/wake';
 import { useIsSlow } from '../ui/useIsSlow';
 
@@ -41,10 +41,8 @@ export function AuthForm({ submitLabel, busyLabel, onSubmit, children }: Props) 
       await onSubmit(values);
     } catch (error) {
       const fields = error instanceof ApiError ? error.fields : {};
-      const known = error instanceof ApiError || error instanceof UnreachableError;
       setErrors(fields);
-      if (Object.keys(fields).length === 0)
-        setMessage(known ? error.message : 'Something went wrong. Please try again.');
+      if (Object.keys(fields).length === 0) setMessage(errorMessage(error));
     } finally {
       setBusy(false);
     }

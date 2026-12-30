@@ -2,6 +2,7 @@ import {
   ApiError,
   callApi,
   type Account,
+  type GoogleLoginInput,
   type LoginInput,
   type Session,
   type SignupInput,
@@ -38,6 +39,19 @@ export async function signUp(input: SignupInput): Promise<Account> {
 export async function logIn(input: LoginInput): Promise<Account> {
   await wakeServer();
   start(await callApi<Session>('/auth/login', { method: 'POST', body: input }));
+  return fetchAccount();
+}
+
+export async function logInWithGoogle(input: GoogleLoginInput): Promise<Account> {
+  await wakeServer();
+  start(await callApi<Session>('/auth/google', { method: 'POST', body: input }));
+  return fetchAccount();
+}
+
+/** Connects Google to the logged-in account and returns the account as it is afterwards. */
+export async function linkGoogle(credential: string): Promise<Account> {
+  await wakeServer();
+  await callAsUser('/auth/google/link', { method: 'POST', body: { credential } });
   return fetchAccount();
 }
 
