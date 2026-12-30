@@ -6,6 +6,12 @@ export const STATUS_LABELS = {
   closed: 'Closed',
 } as const satisfies Record<ConversationDetail['status'], string>;
 
+export const CHANNEL_LABELS = {
+  web: 'Website',
+  telegram: 'Telegram',
+  messenger: 'Messenger',
+} as const satisfies Record<ConversationDetail['channel'], string>;
+
 type Reason = NonNullable<ConversationDetail['messages'][number]['handoverReason']>;
 
 export const REASON_LABELS = {

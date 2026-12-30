@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
+  ChannelInfo,
   ConversationDetail,
   ConversationList,
   OrderInfo,
@@ -45,6 +46,8 @@ const detail: ConversationDetail = {
       form: null,
       model: null,
       latencyMs: null,
+      inputTokens: null,
+      outputTokens: null,
       tools: [],
       handoverReason: null,
     },
@@ -58,6 +61,8 @@ const detail: ConversationDetail = {
       form: { type: 'ticket', value: null },
       model: 'gemini',
       latencyMs: 1500,
+      inputTokens: 3000,
+      outputTokens: 80,
       tools: [
         { name: 'submit_answer', problem: 'No source' },
         { name: 'hand_over', problem: null },
@@ -289,6 +294,68 @@ it('shows what is left today, and every number of the chart in a table', async (
   expect(screen.getByText('1.8 s')).toBeVisible();
   expect(screen.getAllByRole('button', { name: /answers$/ })).toHaveLength(2);
   expect(screen.getAllByRole('row', { hidden: true })).toHaveLength(3);
+});
+
+describe('channels', () => {
+  const telegram: ChannelInfo = {
+    id: 'ch1',
+    channel: 'telegram',
+    name: 'tea_bot',
+    createdAt: at,
+    inviteLink: 'https://t.me/tea_bot?start=abc',
+    webhook: null,
+  };
+  const fill = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it('connects a bot and shows its invitation link', async () => {
+    let channels: ChannelInfo[] = [];
+    api['GET /channels'] = () => Response.json({ channels });
+    api['POST /channels/telegram'] = () => {
+      channels = [telegram];
+      return Response.json(telegram, { status: 201 });
+    };
+    await open('/dashboard/channels');
+    fill('Bot token', '123:secret');
+    await press('Connect Telegram');
+    expect(calls).toContainEqual({
+      call: 'POST /channels/telegram',
+      body: { token: '123:secret' },
+    });
+    expect(screen.getByRole('link', { name: 'Open in Telegram' })).toHaveAttribute(
+      'href',
+      telegram.inviteLink,
+    );
+    expect(screen.queryByLabelText('Bot token')).toBeNull();
+    expect(screen.getByLabelText('App secret')).toHaveAttribute('type', 'password');
+  });
+
+  it('explains keys that are refused', async () => {
+    api['GET /channels'] = () => Response.json({ channels: [] });
+    api['POST /channels/messenger'] = () =>
+      Response.json(
+        { error: { code: 'x', message: 'Look again.', fields: { appSecret: 'Paste it.' } } },
+        { status: 400 },
+      );
+    await open('/dashboard/channels');
+    await press('Connect Messenger');
+    expect(screen.getByLabelText('App secret')).toBeInvalid();
+    expect(screen.getByRole('alert')).toHaveTextContent('Look again.');
+  });
+
+  it('shows what to enter at Meta, and asks before it disconnects', async () => {
+    const webhook = { url: 'https://api.example.com/hook', verifyToken: 'v3rify' };
+    const page: ChannelInfo = { ...telegram, channel: 'messenger', inviteLink: null, webhook };
+    api['GET /channels'] = () => Response.json({ channels: [page] });
+    api['DELETE /channels/ch1'] = () => new Response(null, { status: 204 });
+    await open('/dashboard/channels');
+    expect(screen.getByText(webhook.url)).toBeVisible();
+    expect(screen.getByText(webhook.verifyToken)).toBeVisible();
+    await press('Disconnect');
+    expect(calls.some(({ call }) => call.startsWith('DELETE'))).toBe(false);
+    await press('Yes, disconnect');
+    expect(calls.some(({ call }) => call === 'DELETE /channels/ch1')).toBe(true);
+  });
 });
 
 it('plays the example on the start page without calling the server', async () => {
