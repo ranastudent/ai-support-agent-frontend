@@ -4,7 +4,7 @@ import type { ConversationList } from '../api/client';
 import { useLoad } from '../auth/useLoad';
 import { LoadState } from '../ui/LoadState';
 import { Conversation } from './Conversation';
-import { formatTime, STATUS_LABELS } from './labels';
+import { CHANNEL_LABELS, formatTime, STATUS_LABELS } from './labels';
 
 const FILTERS = [
   [null, 'All'],
@@ -67,6 +67,7 @@ export function ConversationsPage() {
                 >
                   <time dateTime={conversation.lastMessageAt}>
                     {formatTime(conversation.lastMessageAt)}
+                    {conversation.channel !== 'web' && `, ${CHANNEL_LABELS[conversation.channel]}`}
                   </time>
                   <span className="state" data-status={conversation.status}>
                     {STATUS_LABELS[conversation.status]}

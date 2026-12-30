@@ -12,6 +12,7 @@ export type StartedChat = Json<paths['/api/v1/chat']['post']['responses'][201]>;
 export type Chat = Json<paths['/api/v1/chat/messages']['get']['responses'][200]>;
 export type ChatMessage = Chat['messages'][number];
 export type SentMessage = Json<paths['/api/v1/chat/messages']['post']['responses'][201]>;
+export type ChannelInfo = Json<paths['/api/v1/channels/telegram']['post']['responses'][201]>;
 export type FormInput =
   | { type: 'order'; body: Json<paths['/api/v1/chat/order']['post']['requestBody']> }
   | { type: 'ticket'; body: Json<paths['/api/v1/chat/ticket']['post']['requestBody']> };
