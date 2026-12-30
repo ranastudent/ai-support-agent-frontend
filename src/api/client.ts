@@ -12,6 +12,12 @@ export type StartedChat = Json<paths['/api/v1/chat']['post']['responses'][201]>;
 export type Chat = Json<paths['/api/v1/chat/messages']['get']['responses'][200]>;
 export type ChatMessage = Chat['messages'][number];
 export type SentMessage = Json<paths['/api/v1/chat/messages']['post']['responses'][201]>;
+export type FormInput =
+  | { type: 'order'; body: Json<paths['/api/v1/chat/order']['post']['requestBody']> }
+  | { type: 'ticket'; body: Json<paths['/api/v1/chat/ticket']['post']['requestBody']> };
+export type OrderInfo = Json<paths['/api/v1/orders']['get']['responses'][200]>['orders'][number];
+export type TicketList = Json<paths['/api/v1/tickets']['get']['responses'][200]>;
+export type Usage = Json<paths['/api/v1/usage']['get']['responses'][200]>;
 export type ConversationList = Json<paths['/api/v1/conversations']['get']['responses'][200]>;
 export type ConversationDetail = Json<paths['/api/v1/conversations/{id}']['get']['responses'][200]>;
 export type SignupInput = Json<paths['/api/v1/auth/signup']['post']['requestBody']>;

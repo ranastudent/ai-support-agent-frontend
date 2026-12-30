@@ -1,7 +1,14 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ConversationDetail, ConversationList, WidgetSettings } from '../api/client';
+import type {
+  ConversationDetail,
+  ConversationList,
+  OrderInfo,
+  TicketList,
+  Usage,
+  WidgetSettings,
+} from '../api/client';
 import { resetWakeState } from '../api/wake';
 import { App } from '../App';
 
@@ -35,6 +42,10 @@ const detail: ConversationDetail = {
       outcome: null,
       sources: [],
       createdAt: at,
+      form: null,
+      model: null,
+      latencyMs: null,
+      tools: [],
       handoverReason: null,
     },
     {
@@ -44,9 +55,49 @@ const detail: ConversationDetail = {
       outcome: 'handover',
       sources: [],
       createdAt: at,
+      form: { type: 'ticket', value: null },
+      model: 'gemini',
+      latencyMs: 1500,
+      tools: [
+        { name: 'submit_answer', problem: 'No source' },
+        { name: 'hand_over', problem: null },
+      ],
       handoverReason: 'not_in_documents',
     },
   ],
+};
+
+const ticket = {
+  id: 't1',
+  reference: '7F3A2B1C',
+  conversationId: 'c1',
+  message: 'The cup is broken',
+  contact: '+880 1000-009999',
+  status: 'open',
+  createdAt: at,
+} as const;
+const tickets: TicketList = { tickets: [ticket], open: 1, hasMore: false };
+const order: OrderInfo = {
+  id: 'o1',
+  number: 'DT-1002',
+  customerName: 'Tanvir (demo)',
+  email: 'tanvir@example.com',
+  phone: '01000001002',
+  status: 'shipped',
+  items: '2 x green tea',
+  totalTaka: 900,
+  expectedOn: '2027-01-03',
+};
+const usage: Usage = {
+  today: { answers: 30, limit: 100 },
+  days: ['2026-12-29', '2026-12-30'].map((date, index) => ({
+    date,
+    answers: index * 30,
+    aiRequests: index * 40,
+    inputTokens: index * 1000,
+    outputTokens: 0,
+  })),
+  replies: { answered: 20, conversation: 5, handover: 5, medianMs: 1840 },
 };
 
 type Handler = (init: RequestInit) => Response;
@@ -83,6 +134,11 @@ beforeEach(() => {
     'GET /conversations?': () => Response.json(inbox()),
     'GET /conversations': () => Response.json(inbox()),
     'GET /conversations/c1': () => Response.json(detail),
+    'GET /tickets': () => Response.json(tickets),
+    'GET /tickets?status=open': () => Response.json(tickets),
+    'PATCH /tickets/t1': () => new Response(null, { status: 204 }),
+    'GET /orders': () => Response.json({ orders: [order] }),
+    'GET /usage': () => Response.json(usage),
     'PATCH /conversations/c1': () => new Response(null, { status: 204 }),
   };
   vi.stubGlobal('fetch', (url: string, init: RequestInit = {}) => {
@@ -103,6 +159,8 @@ it('sums up documents and conversations on the overview', async () => {
   await open('/dashboard');
   expect(screen.getByText('The agent answers from 1 document.')).toBeVisible();
   expect(screen.getByText('1 conversation needs a person.')).toBeVisible();
+  expect(screen.getByText('1 request waits for you.')).toBeVisible();
+  expect(screen.getByText('Customers can check 1 order in the chat.')).toBeVisible();
 });
 
 describe('chat widget page', () => {
@@ -162,6 +220,9 @@ describe('conversations page', () => {
     fireEvent.click(screen.getByRole('link', { name: /Do you sell bikes/ }));
     await wait();
     expect(screen.getByText(/Not in your documents/)).toBeVisible();
+    expect(screen.getByText('Handover, 1 answer refused by checks, gemini, 1.5 s')).toBeVisible();
+    // The form belongs to the customer.
+    expect(screen.queryByLabelText('What do you need?')).toBeNull();
   });
 
   it('marks a conversation as done and refreshes the list', async () => {
@@ -195,6 +256,41 @@ describe('conversations page', () => {
   });
 });
 
+it('lists tickets with a way to reach the customer, and closes one', async () => {
+  await open('/dashboard/tickets');
+  expect(screen.getByText('The cup is broken')).toBeVisible();
+  expect(screen.getByRole('link', { name: ticket.contact })).toHaveAttribute(
+    'href',
+    'tel:+8801000009999',
+  );
+  api['GET /tickets?status=open'] = () =>
+    Response.json({ tickets: [], open: 0, hasMore: false } satisfies TicketList);
+  await press('Mark as done');
+  expect(calls.find(({ call }) => call.startsWith('PATCH'))?.body).toEqual({ status: 'closed' });
+  expect(screen.getByText(/Nothing is waiting for you/)).toBeVisible();
+});
+
+it('adds demo orders to an empty list', async () => {
+  api['GET /orders'] = () => Response.json({ orders: [] });
+  api['POST /orders/demo'] = () => {
+    api['GET /orders'] = () => Response.json({ orders: [order] });
+    return Response.json({ orders: [order] }, { status: 201 });
+  };
+  await open('/dashboard/orders');
+  await press('Add demo orders');
+  expect(screen.getByText('DT-1002')).toBeVisible();
+  expect(screen.getByText('On the way')).toBeVisible();
+});
+
+it('shows what is left today, and every number of the chart in a table', async () => {
+  await open('/dashboard/usage');
+  expect(screen.getByText(/70 of 100 answers are left/)).toBeVisible();
+  expect(screen.getByText('20 (67%)')).toBeVisible();
+  expect(screen.getByText('1.8 s')).toBeVisible();
+  expect(screen.getAllByRole('button', { name: /answers$/ })).toHaveLength(2);
+  expect(screen.getAllByRole('row', { hidden: true })).toHaveLength(3);
+});
+
 it('plays the example on the start page without calling the server', async () => {
   localStorage.clear();
   await open('/');
@@ -204,6 +300,6 @@ it('plays the example on the start page without calling the server', async () =>
   fireEvent.click(screen.getByRole('button', { name: 'Do you repair bags?' }));
   await act(() => vi.advanceTimersByTimeAsync(1000));
   expect(sheet.querySelector('mark')).toBeNull();
-  expect(screen.getByText(/passed your question to the team/)).toBeVisible();
+  expect(screen.getByText(/the team will get back to you/)).toBeVisible();
   expect(calls.map(({ call }) => call)).toEqual(['GET /status']);
 });

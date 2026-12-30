@@ -7,6 +7,9 @@ import { ConversationsPage } from './conversations/ConversationsPage';
 import { DashboardLayout } from './dashboard/DashboardLayout';
 import { OverviewPage } from './dashboard/OverviewPage';
 import { DocumentsPage } from './documents/DocumentsPage';
+import { OrdersPage } from './orders/OrdersPage';
+import { TicketsPage } from './tickets/TicketsPage';
+import { UsagePage } from './usage/UsagePage';
 import { HomePage } from './home/HomePage';
 import { WidgetPage } from './widget/WidgetPage';
 
@@ -26,6 +29,9 @@ export function App() {
             <Route path="documents" element={<DocumentsPage />} />
             <Route path="widget" element={<WidgetPage />} />
             <Route path="conversations/:id?" element={<ConversationsPage />} />
+            <Route path="tickets" element={<TicketsPage />} />
+            <Route path="orders" element={<OrdersPage />} />
+            <Route path="usage" element={<UsagePage />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />
