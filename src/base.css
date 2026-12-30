@@ -1,0 +1,150 @@
+/*
+ * Colors of painted rickshaws: pink, marigold and peacock on a violet night.
+ * Marigold means one thing everywhere: this text is the proof.
+ */
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#221047, #f1ecff);
+  --muted: light-dark(#5b4f7d, #b5a9d8);
+  --surface: light-dark(#ffffff, #221742);
+  --page: light-dark(#f4f0fc, #150d2c);
+  --line: light-dark(#dbd3ef, #40316b);
+  --accent: light-dark(#c2136b, #ff8cc2);
+  --accent-edge: light-dark(#8a0a4a, #c44e88);
+  --on-accent: light-dark(#ffffff, #3a0420);
+  --marker: light-dark(#ffc42e, #ffce4f);
+  --on-marker: #221047;
+  --good: light-dark(#006a6c, #58dcd3);
+  --problem: light-dark(#b3231a, #ffa79d);
+  --display: 'Baloo Da 2', 'Trebuchet MS', sans-serif;
+  --radius: 0.875rem;
+  font-family: 'Hind Siliguri', system-ui, sans-serif;
+  line-height: 1.55;
+  accent-color: var(--accent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.875rem, 5vw, 2.625rem);
+}
+
+h2 {
+  font-size: 1.375rem;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+button,
+.button {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+
+button:hover,
+.button:hover {
+  border-color: var(--accent);
+}
+
+/* A key that can be pressed down. */
+.primary {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 4px 0 var(--accent-edge);
+}
+
+.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--accent-edge);
+}
+
+.primary:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--accent-edge);
+}
+
+[aria-disabled='true'] {
+  opacity: 0.65;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--good);
+  outline-offset: 2px;
+}
+
+/* The highlighter runs over the text once, when the proof appears. */
+mark {
+  padding: 0.05em 0.15em;
+  color: var(--on-marker);
+  background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 / 100% 100%;
+  border-radius: 0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: highlight 0.7s ease-out;
+}
+
+@keyframes highlight {
+  from {
+    color: inherit;
+    background-size: 0 100%;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

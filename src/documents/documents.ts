@@ -1,6 +1,5 @@
 import type { DocumentInfo } from '../api/client';
-import { wakeServer } from '../api/wake';
-import { callAsUser } from '../auth/session';
+import { callAwake as call } from '../auth/session';
 
 /** The API checks the same limits again. */
 const EXTENSIONS = ['.pdf', '.txt', '.md', '.markdown', '.csv'];
@@ -23,11 +22,6 @@ export function findProblem(file: File): string | null {
   if (file.size > MAX_FILE_BYTES) return 'This file is larger than 10 MB.';
   if (file.size === 0) return 'This file is empty.';
   return null;
-}
-
-async function call<T>(...request: Parameters<typeof callAsUser>): Promise<T> {
-  await wakeServer();
-  return callAsUser<T>(...request);
 }
 
 export const listDocuments = async () =>

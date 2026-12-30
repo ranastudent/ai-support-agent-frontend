@@ -6,6 +6,8 @@ const proxy = { '/api': 'http://localhost:4000' };
 
 export default defineConfig({
   plugins: [react()],
+  // The dashboard, and the chat that other websites show in a frame.
+  build: { rolldownOptions: { input: ['index.html', 'widget.html'] } },
   server: { proxy },
   preview: { proxy },
   test: { environment: 'jsdom', setupFiles: ['src/test-setup.ts'] },

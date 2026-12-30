@@ -32,7 +32,9 @@ export function DocumentRow({ document, onRetry, onDelete }: Props) {
     <li>
       <strong>{filename}</strong>
       <p className="document-state">
-        <span data-status={status}>{STATUS_LABELS[status]}</span>
+        <span className="state" data-status={status}>
+          {STATUS_LABELS[status]}
+        </span>
         {pageCount !== null && ` · ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}`}
       </p>
       {error && <p className={status === 'failed' ? 'problem' : 'hint'}>{error}</p>}

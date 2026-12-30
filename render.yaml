@@ -26,3 +26,19 @@ services:
       - path: /*
         name: Referrer-Policy
         value: strict-origin-when-cross-origin
+      # Other websites may show the chat in a frame, but never the pages with a login.
+      - path: /
+        name: Content-Security-Policy
+        value: frame-ancestors 'none'
+      - path: /login
+        name: Content-Security-Policy
+        value: frame-ancestors 'none'
+      - path: /signup
+        name: Content-Security-Policy
+        value: frame-ancestors 'none'
+      - path: /dashboard
+        name: Content-Security-Policy
+        value: frame-ancestors 'none'
+      - path: /dashboard/*
+        name: Content-Security-Policy
+        value: frame-ancestors 'none'
