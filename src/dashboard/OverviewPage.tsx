@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { ConnectGoogle } from './ConnectGoogle';
 
 export function OverviewPage() {
@@ -9,9 +10,12 @@ export function OverviewPage() {
       <section className="panel" aria-labelledby="next-heading">
         <h2 id="next-heading">Your account is ready</h2>
         <p>
-          Uploading documents is the next feature. When it is ready, the support agent will answer
-          from the files you add here.
+          Add the files that the support agent will answer from. The answers themselves are the next
+          feature.
         </p>
+        <Link className="button primary" to="/dashboard/documents">
+          Add documents
+        </Link>
       </section>
     </>
   );
