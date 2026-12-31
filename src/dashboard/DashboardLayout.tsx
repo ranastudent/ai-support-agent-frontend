@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/auth-context';
+import { turnOffNotifications } from '../pwa/notifications';
 import { useOnline } from '../pwa/useOnline';
 import { Icon } from '../ui/Icon';
 
@@ -72,7 +73,11 @@ export function DashboardLayout() {
           type="button"
           onClick={() => {
             setFailed(false);
-            logOut().catch(() => setFailed(true));
+            // The next person on this device must not read about the customers.
+            turnOffNotifications()
+              .catch(() => {})
+              .then(logOut)
+              .catch(() => setFailed(true));
           }}
         >
           Log out
