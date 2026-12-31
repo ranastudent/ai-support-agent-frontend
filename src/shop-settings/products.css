@@ -1,0 +1,164 @@
+.product-form,
+.area {
+  display: grid;
+  gap: 0 1rem;
+  align-items: start;
+}
+
+.product-form {
+  grid-template-columns: 1fr;
+  margin-bottom: 0;
+}
+
+.product-form .field {
+  margin-bottom: 0.75rem;
+}
+
+.product-form .actions {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .product-form {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  .product-form > .actions,
+  .product-form > .problem {
+    grid-column: 1 / -1;
+  }
+}
+
+.products {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.products > li {
+  padding: 0.875rem 1rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: inset 4px 0 var(--good);
+  animation: arrive 0.3s ease-out;
+}
+
+.products > li[data-sold-out='true'] {
+  box-shadow: inset 4px 0 var(--line);
+}
+
+.product {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.product strong {
+  overflow-wrap: anywhere;
+}
+
+.product span {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.products .actions {
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  margin-right: auto;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* A tea leaf that slides to the other side. */
+.switch input {
+  position: relative;
+  flex: none;
+  width: 3rem;
+  height: 1.625rem;
+  margin: 0;
+  appearance: none;
+  background: var(--line);
+  border-radius: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.switch input::before {
+  content: '';
+  position: absolute;
+  inset: 0.1875rem auto 0.1875rem 0.1875rem;
+  width: 1.25rem;
+  background: var(--surface);
+  border-radius: 50% 0.25rem;
+  transition: transform 0.2s ease-out;
+}
+
+.switch input:checked {
+  background: var(--good);
+}
+
+.switch input:checked::before {
+  transform: translateX(1.375rem) rotate(90deg);
+}
+
+.delivery fieldset {
+  margin: 1rem 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.delivery legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.area {
+  grid-template-columns: 1fr 7rem auto;
+  gap: 0 0.5rem;
+}
+
+.area label {
+  font-size: 0.9375rem;
+}
+
+.area > button {
+  width: 2.75rem;
+  margin-top: 1.75rem;
+  padding: 0;
+}
+
+.saved {
+  align-self: center;
+  font-weight: 600;
+  color: var(--good);
+  animation: arrive 0.3s ease-out;
+}
+
+.order-more {
+  margin-top: 0.75rem;
+}
+
+.order-step {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.order-step .field {
+  margin: 0;
+}

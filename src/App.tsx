@@ -9,6 +9,7 @@ import { DashboardLayout } from './dashboard/DashboardLayout';
 import { OverviewPage } from './dashboard/OverviewPage';
 import { DocumentsPage } from './documents/DocumentsPage';
 import { OrdersPage } from './orders/OrdersPage';
+import { ProductsPage } from './shop-settings/ProductsPage';
 import { TicketsPage } from './tickets/TicketsPage';
 import { ReportPage } from './reports/ReportPage';
 import { TeachPage } from './teaching/TeachPage';
@@ -35,6 +36,7 @@ export function App() {
             <Route path="conversations/:id?" element={<ConversationsPage />} />
             <Route path="tickets" element={<TicketsPage />} />
             <Route path="teach" element={<TeachPage />} />
+            <Route path="products" element={<ProductsPage />} />
             <Route path="orders" element={<OrdersPage />} />
             <Route path="reports" element={<ReportPage />} />
             <Route path="usage" element={<UsagePage />} />
