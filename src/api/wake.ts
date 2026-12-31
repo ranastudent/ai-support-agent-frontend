@@ -2,6 +2,8 @@ import { fetchStatus, UnreachableError } from './client';
 
 /** The free server sleeps when idle and needs about a minute to wake up. */
 export const SLOW_AFTER_MS = 4_000;
+/** In the chat, a customer sees earlier why they wait. */
+export const CHAT_SLOW_AFTER_MS = 1_500;
 export const RETRY_EVERY_MS = 5_000;
 export const GIVE_UP_AFTER_MS = 120_000;
 

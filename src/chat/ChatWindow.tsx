@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { CHAT_SLOW_AFTER_MS } from '../api/wake';
 import { useIsSlow } from '../ui/useIsSlow';
-import { Waking } from '../ui/Waking';
+import { WakingNote } from '../ui/Waking';
 import { Bubble, Typing } from './Bubble';
 import { ChatForm } from './ChatForm';
 import './chat.css';
@@ -48,7 +49,7 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
   const speaking = phase === 'speaking' || phase === 'writing';
   const list = useRef<HTMLUListElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const slow = useIsSlow(state.phase === 'opening');
+  const slow = useIsSlow(state.phase === 'opening', CHAT_SLOW_AFTER_MS);
   const look = state.phase === 'open' ? state.look : null;
 
   useEffect(() => {
@@ -155,9 +156,7 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
         )}
       </header>
       <ul className="messages" ref={list} role="log" aria-label="Messages">
-        {state.phase === 'opening' && (
-          <li role="status">{slow ? <Waking what="The assistant" /> : 'Opening…'}</li>
-        )}
+        {state.phase === 'opening' && <li role="status">{slow ? <WakingNote /> : 'Opening…'}</li>}
         {state.phase === 'failed' && (
           <li>
             <p role="alert">{state.problem}</p>
