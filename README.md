@@ -1,41 +1,113 @@
 # AI Support Agent: Frontend
 
-Dashboard and chat widget for a support agent that answers customers from a business's own documents.
+[![CI](https://github.com/ranastudent/ai-support-agent-frontend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ranastudent/ai-support-agent-frontend/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-087EA4?logo=react&logoColor=white)
+![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Status: complete.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. Customers check an order or leave a ticket through small forms that the AI does not see. The same agent answers in Telegram and Messenger. The owner answers customers in the same chat, teaches the agent what it did not know, and reads reports with the ratings of customers. A team can help: support staff and managers get their own login, and see only what their role allows.
+The dashboard, website chat widget and Android app of a support agent for small businesses. A business uploads its documents and adds the chat to its website with one script tag. The agent answers customers from those documents, in English or Bengali, and shows the quote behind each answer.
 
-[![A guide: put the agent on your website and use it every day](public/guide.jpg)](https://ai-support-agent-web.onrender.com/#tour)
+**[Live site](https://ai-support-agent-web.onrender.com)** · **[Chat in the demo shop](https://ai-support-agent-web.onrender.com/shop.html)** · [Android app (APK)](https://ai-support-agent-web.onrender.com/download/ai-support-agent.apk) · [Backend repository](https://github.com/ranastudent/ai-support-agent-backend)
 
-- Try the chat: https://ai-support-agent-web.onrender.com/shop.html
-- Watch the guide (two minutes, English voice and subtitles): from a new account to the chat on your own website, and the daily work: https://ai-support-agent-web.onrender.com/#tour
-- **Android app (APK):** https://ai-support-agent-web.onrender.com/download/ai-support-agent.apk
-- Backend: https://github.com/ranastudent/ai-support-agent-backend
-- Live site: https://ai-support-agent-web.onrender.com
+[![Watch the two-minute guide: put the agent on your website and use it every day](public/guide.jpg)](https://ai-support-agent-web.onrender.com/#tour)
 
-The free server sleeps when nobody uses it, so the first answer of the day can take about a minute.
+The picture opens the guide: from a new account to the chat on your own website, and the daily work, with an English voice and subtitles.
 
-## The app: PWA and APK
+> The demo runs on a free server that sleeps when idle, so the first answer can take about a minute.
 
-This frontend is also a Progressive Web App (PWA), so the dashboard works like an app on a phone or a computer: an icon, the full screen, tabs at the bottom, a start without internet, and notifications when a customer needs a person.
+## Contents
 
-| Way         | How                                                                                                                                                                                      |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PWA         | Open https://ai-support-agent-web.onrender.com in Chrome or Edge and press "Install the app". On an iPhone: Safari, Share, "Add to Home Screen".                                         |
-| Android APK | [Download ai-support-agent.apk](https://ai-support-agent-web.onrender.com/download/ai-support-agent.apk) (1 MB, Android 7 or newer) and open it. Android asks once to allow this source. |
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Environment variables](#environment-variables)
+- [Commands](#commands)
+- [Add the chat to a website](#add-the-chat-to-a-website)
+- [Install the app: PWA and APK](#install-the-app-pwa-and-apk)
+- [Pages](#pages)
+- [Project structure](#project-structure)
+- [Testing and CI](#testing-and-ci)
+- [Deployment](#deployment)
+- [Documentation](#documentation)
+- [License](#license)
+- [Author](#author)
 
-The APK shows the same live site, so both always have the newest version. How it is built: [android/README.md](android/README.md).
+## Features
 
-## Stack
+**Chat widget**
 
-React, React Router, TypeScript, Vite, Vitest and Testing Library. The fonts are Baloo Da 2 and Hind Siliguri, which cover Latin and Bengali.
+- One script tag adds it to any website, inside a frame that keeps styles and data apart.
+- Shows the document and the quote behind each answer.
+- Customers can type, speak or send a picture. Spoken words appear while they talk.
+- Forms for checking an order, ordering with cash on delivery, and leaving a ticket. The contact typed into the order check and the ticket is not shown to the AI.
+- Customers can rate the chat and delete it.
 
-## Run it locally
+**Dashboard**
 
-You need Node.js 24 and the backend running at http://localhost:4000.
+- Documents, products, orders, tickets and conversations on their own pages.
+- The owner answers customers in the same chat, and teaches the agent what it did not know.
+- Reports with customer ratings, and the usage of each day.
+- Connects a Telegram bot or a Facebook Page.
+- Team logins for managers and support staff, who see only what their role allows.
+- Orders and products in and out as CSV files, with a preview before anything is saved.
 
-1. `npm install`
-2. Optional: copy `.env.example` to `.env` and set `VITE_GOOGLE_CLIENT_ID` to show the Google button. The client must list `http://localhost:5173` and `http://localhost` as authorized JavaScript origins.
-3. `npm run dev` starts the site at http://localhost:5173.
+**App and design**
+
+- Installs as a Progressive Web App (PWA) or as an Android APK, and opens without internet.
+- Notifications when a customer needs a person.
+- A light and a dark theme, each with its own design.
+
+## Screenshots
+
+|                            Light                            |                           Dark                            |
+| :---------------------------------------------------------: | :-------------------------------------------------------: |
+|      ![Start page, light](docs/images/home-light.jpg)       |      ![Start page, dark](docs/images/home-dark.jpg)       |
+| ![Chat in the demo shop, light](docs/images/chat-light.jpg) | ![Chat in the demo shop, dark](docs/images/chat-dark.jpg) |
+
+|                  Documents                   |                 Orders                 |
+| :------------------------------------------: | :------------------------------------: |
+| ![Documents page](docs/images/documents.jpg) | ![Orders page](docs/images/orders.jpg) |
+
+On a phone, in the dark theme:
+
+<img src="docs/images/phone-dark.jpg" alt="Orders page on a phone, dark" width="260">
+
+## Tech stack
+
+| Area    | Used here                                                        |
+| ------- | ---------------------------------------------------------------- |
+| UI      | React 19, React Router, TypeScript, plain CSS                    |
+| Build   | Vite                                                             |
+| API     | Types generated from the backend's OpenAPI contract              |
+| App     | Service worker, web push, and a Trusted Web Activity for Android |
+| Tests   | Vitest, Testing Library                                          |
+| Hosting | GitHub Actions, Render static site                               |
+
+The fonts are Baloo Da 2 and Hind Siliguri, which cover Latin and Bengali.
+
+## Getting started
+
+You need Node.js 24 and the [backend](https://github.com/ranastudent/ai-support-agent-backend#getting-started) running at http://localhost:4000.
+
+```sh
+git clone https://github.com/ranastudent/ai-support-agent-frontend.git
+cd ai-support-agent-frontend
+npm install
+npm run dev
+```
+
+The site is then at http://localhost:5173.
+
+## Environment variables
+
+| Variable                | Required | What it is for                                                                                                          |
+| ----------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `VITE_GOOGLE_CLIENT_ID` | No       | Shows the Google button. Use the same id as `GOOGLE_CLIENT_ID` in the backend. It is public and is built into the site. |
+
+To set it, copy `.env.example` to `.env`. The Google client must list `http://localhost:5173` and `http://localhost` as authorized JavaScript origins.
 
 ## Commands
 
@@ -49,7 +121,9 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 
 `openapi.json` is a copy of the file with the same name in the backend repo. CI fails when the generated types do not match it.
 
-## The chat widget
+## Add the chat to a website
+
+Copy the line from the page "Chat widget" in the dashboard, and paste it just above `</body>`:
 
 ```html
 <script
@@ -60,26 +134,79 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 ></script>
 ```
 
-- `public/embed.js` adds a round button. A click opens `widget.html` in a frame, so the chat and the website cannot touch each other's styles or data.
-- The key is public. The owner can limit the chat to certain websites on the "Chat widget" page.
-- The chat continues after a page reload for 24 hours. A browser that forbids storage inside a frame starts a new chat instead.
-- A customer can speak Bengali or English instead of typing. Each word appears in the text box while they speak: the browser sends the sound straight to Google with a key that works once (`src/chat/live.ts`). The recording can also be sent as a voice message, and it corrects the live words at the end, because they sometimes miss the last one. The microphone needs HTTPS and a browser with `MediaRecorder`.
-- A customer can send a picture. The browser makes it smaller first, which also removes the place where it was taken (`src/chat/picture.ts`).
-- A customer can order in the chat and pay in cash on delivery. Telegram and Messenger cannot show a form, so their customers fill in the same one at `/order.html`.
-- The free server sleeps. `embed.js` wakes it as soon as the website opens, and the chat says that this is a free version, counts the seconds and opens by itself.
-- The owner can answer a customer in the chat. Both sides look for new messages every few seconds while the page is visible (`src/ui/usePolling.ts`), because the free server cannot keep connections open.
-- Orders and products come in and go out as CSV files. The page shows what would change before anything is saved (`src/csv`).
-- The owner invites a person with a link that works once (`src/team`). The secret is after the `#` of the address, so no server log holds it. The dashboard hides what a role may not do, and the API refuses it.
-- `/privacy` says in English and Bengali what is stored, and how to delete it. An owner downloads or deletes everything on the page "Your data".
-- The dashboard can be installed on a phone (`src/pwa`). The build writes `sw.js` with the names of all files that the dashboard needs, so the app opens without internet. Answers of the API are never kept on the device.
-- `/shop.html` is the page of an invented tea shop with a live chat. Its business is created by `npm run demo` in the backend repo.
-- The site, the dashboard and the chat have a light and a dark theme, each with its own design. The page follows the device until the person uses the switch (`src/theme/boot.js`). In the chat, `data-theme="light"` or `"dark"` in the script tag fixes one. A website with its own switch sends `new CustomEvent('ai-support-agent:theme', { detail: 'dark' })`.
-- The website can suggest a question: `document.dispatchEvent(new CustomEvent('ai-support-agent:ask', { detail: 'Do you deliver?' }))` opens the chat with the text in the box. The visitor decides whether to send it.
-- `/try.html` is a plain page for trying the chat before it goes on a real website.
-- The start page shows saved replies of the live agent. It does not ask the AI, so it works for every visitor. The guide (`public/guide.mp4`, subtitles in `public/guide.vtt`) is a recording of the live site with an invented shop. Its voice is made with the open model Kokoro (Apache 2.0).
+`data-theme="light"` or `"dark"` fixes the theme. Without it, the chat follows the visitor's device. The key is public, and the owner can limit the chat to certain websites. More options are in [How the frontend works](docs/how-it-works.md).
+
+## Install the app: PWA and APK
+
+This frontend is also a Progressive Web App (PWA), so the dashboard works like an app on a phone or a computer: an icon, the full screen, tabs at the bottom, a start without internet, and notifications when a customer needs a person.
+
+| Way         | How                                                                                                                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PWA         | Open https://ai-support-agent-web.onrender.com in Chrome or Edge and press "Install the app". On an iPhone: Safari, Share, "Add to Home Screen".                                         |
+| Android APK | [Download ai-support-agent.apk](https://ai-support-agent-web.onrender.com/download/ai-support-agent.apk) (1 MB, Android 7 or newer) and open it. Android asks once to allow this source. |
+
+The APK shows the same live site, so both always have the newest version. How it is built: [android/README.md](android/README.md).
+
+## Pages
+
+| Address                                                                           | Who can open it |
+| --------------------------------------------------------------------------------- | --------------- |
+| `/`, `/privacy`, `/shop.html`, `/try.html`                                        | Everyone        |
+| `/signup`, `/login`                                                               | Visitors        |
+| `/join`                                                                           | Invited people  |
+| `/dashboard`, and `conversations`, `tickets`, `orders` under it                   | Support staff   |
+| `documents`, `teach`, `widget`, `products`, `reports`, `usage` under `/dashboard` | Managers        |
+| `channels`, `team`, `account` under `/dashboard`                                  | The owner       |
+
+A manager can also open the pages of support staff, and the owner can open all of them. The API checks the role again for every request.
+
+## Project structure
+
+```
+.
+├── src/
+│   ├── api/            Typed API client, and waking the free server
+│   ├── auth/           Login, signup, Google and page guards
+│   ├── chat/           The chat inside the widget: text, voice, pictures, forms
+│   ├── home/           Start page
+│   ├── dashboard/      Dashboard layout and overview
+│   ├── conversations/, tickets/, orders/, order/
+│   ├── documents/, teaching/, shop-settings/, csv/
+│   ├── reports/, usage/, status/
+│   ├── widget/, channels/, team/, account/
+│   ├── privacy/, shop/
+│   ├── pwa/            Service worker, install and notifications
+│   ├── theme/          Light and dark theme
+│   └── ui/             Shared components
+├── public/             embed.js, icons, the guide video and the APK
+├── android/            The Android app
+├── docs/               Detailed documentation and screenshots
+├── *.html              Entry pages: site, widget, order form, demo shop
+└── .github/workflows/  CI, and the Android build with an emulator test
+```
+
+## Testing and CI
+
+More than 100 component and unit tests run with a fake API. Every pull request must pass the check of the API types, the lint rules, the type check, the tests and the build. A change to the Android app is also installed on an emulator.
 
 ## Deployment
 
 Render static site, deployed from `main` after CI passes. `VITE_GOOGLE_CLIENT_ID` is read during the build. Without it, the site has no Google button.
 
 The site serves the API under its own address: Render forwards `/api/*` to the backend, and `npm run dev` does the same on your computer. The login cookie then belongs to this site, so browsers that block third-party cookies still accept it.
+
+## Documentation
+
+- [How the frontend works](docs/how-it-works.md): the widget, voice, pictures, orders, CSV, team, themes and privacy
+- [Android app](android/README.md): how the APK is built, signed and tested
+- [Backend documentation](https://github.com/ranastudent/ai-support-agent-backend#documentation): the agent, security, API and evaluation
+
+## License
+
+[MIT](LICENSE)
+
+## Author
+
+**Reduanul Islam**, junior backend / full-stack developer in Dhaka, Bangladesh
+
+[GitHub](https://github.com/ranastudent) · [LinkedIn](https://www.linkedin.com/in/reduanul-islam-801363295/)
