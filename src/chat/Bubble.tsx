@@ -3,7 +3,7 @@ import type { ChatMessage } from '../api/client';
 
 type Props = {
   message: Pick<ChatMessage, 'role' | 'text' | 'outcome' | 'sources'>;
-  /** Plays what the customer said. The text below it is what the AI understood. */
+  /** What the customer said or showed. The text below it is what the AI understood. */
   player?: ReactNode;
   /** Shown below the text, such as a way to send again. */
   children?: ReactNode;

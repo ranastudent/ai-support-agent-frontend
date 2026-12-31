@@ -2862,6 +2862,10 @@
                             "type": "boolean",
                             "description": "The customer spoke this message, and the recording can be played"
                           },
+                          "picture": {
+                            "type": "boolean",
+                            "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time",
@@ -2958,6 +2962,7 @@
                           "form",
                           "sources",
                           "voice",
+                          "picture",
                           "createdAt",
                           "handoverReason",
                           "model",
@@ -3388,6 +3393,10 @@
                       "type": "boolean",
                       "description": "The customer spoke this message, and the recording can be played"
                     },
+                    "picture": {
+                      "type": "boolean",
+                      "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                    },
                     "createdAt": {
                       "type": "string",
                       "format": "date-time",
@@ -3402,6 +3411,7 @@
                     "form",
                     "sources",
                     "voice",
+                    "picture",
                     "createdAt"
                   ],
                   "additionalProperties": false
@@ -3701,6 +3711,132 @@
           },
           "404": {
             "description": "`voice_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/messages/{messageId}/picture": {
+      "get": {
+        "operationId": "getPicture",
+        "summary": "A picture that a customer sent. It is deleted after 30 days.",
+        "security": [
+          {
+            "accessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`picture_not_found`",
             "content": {
               "application/json": {
                 "schema": {
@@ -8657,6 +8793,10 @@
                             "type": "boolean",
                             "description": "The customer spoke this message, and the recording can be played"
                           },
+                          "picture": {
+                            "type": "boolean",
+                            "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time",
@@ -8671,6 +8811,7 @@
                           "form",
                           "sources",
                           "voice",
+                          "picture",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -8879,6 +9020,10 @@
                               "type": "boolean",
                               "description": "The customer spoke this message, and the recording can be played"
                             },
+                            "picture": {
+                              "type": "boolean",
+                              "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                            },
                             "createdAt": {
                               "type": "string",
                               "format": "date-time",
@@ -8893,6 +9038,7 @@
                             "form",
                             "sources",
                             "voice",
+                            "picture",
                             "createdAt"
                           ],
                           "additionalProperties": false
@@ -9758,6 +9904,10 @@
                               "type": "boolean",
                               "description": "The customer spoke this message, and the recording can be played"
                             },
+                            "picture": {
+                              "type": "boolean",
+                              "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                            },
                             "createdAt": {
                               "type": "string",
                               "format": "date-time",
@@ -9772,6 +9922,7 @@
                             "form",
                             "sources",
                             "voice",
+                            "picture",
                             "createdAt"
                           ],
                           "additionalProperties": false
@@ -9886,6 +10037,10 @@
                           "type": "boolean",
                           "description": "The customer spoke this message, and the recording can be played"
                         },
+                        "picture": {
+                          "type": "boolean",
+                          "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                        },
                         "createdAt": {
                           "type": "string",
                           "format": "date-time",
@@ -9900,10 +10055,11 @@
                         "form",
                         "sources",
                         "voice",
+                        "picture",
                         "createdAt"
                       ],
                       "additionalProperties": false,
-                      "description": "What the customer said, as text"
+                      "description": "What the customer said or showed, as text"
                     }
                   },
                   "required": [
@@ -10164,6 +10320,733 @@
           },
           "503": {
             "description": "`voice_unavailable` or `chat_unavailable`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/pictures": {
+      "post": {
+        "operationId": "sendPicture",
+        "summary": "Send a picture as a message and wait for the answer",
+        "security": [
+          {
+            "chatToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Caption",
+            "in": "header",
+            "description": "What the customer wrote with it, encoded like a part of an address",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The message with what the picture shows, and the answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "needs_human",
+                        "closed"
+                      ]
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "role": {
+                              "type": "string",
+                              "enum": [
+                                "customer",
+                                "agent",
+                                "team"
+                              ],
+                              "description": "`team` is a person of the business"
+                            },
+                            "text": {
+                              "type": "string"
+                            },
+                            "outcome": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "answered",
+                                    "conversation",
+                                    "handover"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "form": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "order",
+                                        "ticket",
+                                        "purchase"
+                                      ]
+                                    },
+                                    "value": {
+                                      "description": "An order number, a message to the team, or a JSON list of `{ productId, quantity }`",
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "type",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "A form to show below the message"
+                            },
+                            "sources": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "document": {
+                                    "type": "string"
+                                  },
+                                  "page": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "quote": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "document",
+                                  "page",
+                                  "quote"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "voice": {
+                              "type": "boolean",
+                              "description": "The customer spoke this message, and the recording can be played"
+                            },
+                            "picture": {
+                              "type": "boolean",
+                              "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "role",
+                            "text",
+                            "outcome",
+                            "form",
+                            "sources",
+                            "voice",
+                            "picture",
+                            "createdAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Null when a person will answer"
+                    },
+                    "question": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "customer",
+                            "agent",
+                            "team"
+                          ],
+                          "description": "`team` is a person of the business"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "outcome": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "answered",
+                                "conversation",
+                                "handover"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "form": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "order",
+                                    "ticket",
+                                    "purchase"
+                                  ]
+                                },
+                                "value": {
+                                  "description": "An order number, a message to the team, or a JSON list of `{ productId, quantity }`",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "A form to show below the message"
+                        },
+                        "sources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "document": {
+                                "type": "string"
+                              },
+                              "page": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "quote": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "document",
+                              "page",
+                              "quote"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "voice": {
+                          "type": "boolean",
+                          "description": "The customer spoke this message, and the recording can be played"
+                        },
+                        "picture": {
+                          "type": "boolean",
+                          "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "role",
+                        "text",
+                        "outcome",
+                        "form",
+                        "sources",
+                        "voice",
+                        "picture",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What the customer said or showed, as text"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "message",
+                    "question"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`chat_expired`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`still_answering`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`picture_too_large`: 1.5 MB at most",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`picture_wrong_type`: JPEG, PNG or WebP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`picture_unclear`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many messages or pictures",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`picture_unavailable` or `chat_unavailable`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/messages/{id}/picture": {
+      "get": {
+        "operationId": "getOwnPicture",
+        "summary": "A picture of this chat. It is deleted after 30 days.",
+        "security": [
+          {
+            "chatToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`chat_expired`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`picture_not_found`",
             "content": {
               "application/json": {
                 "schema": {
@@ -10476,6 +11359,10 @@
                               "type": "boolean",
                               "description": "The customer spoke this message, and the recording can be played"
                             },
+                            "picture": {
+                              "type": "boolean",
+                              "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                            },
                             "createdAt": {
                               "type": "string",
                               "format": "date-time",
@@ -10490,6 +11377,7 @@
                             "form",
                             "sources",
                             "voice",
+                            "picture",
                             "createdAt"
                           ],
                           "additionalProperties": false
@@ -11256,6 +12144,10 @@
                               "type": "boolean",
                               "description": "The customer spoke this message, and the recording can be played"
                             },
+                            "picture": {
+                              "type": "boolean",
+                              "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                            },
                             "createdAt": {
                               "type": "string",
                               "format": "date-time",
@@ -11270,6 +12162,7 @@
                             "form",
                             "sources",
                             "voice",
+                            "picture",
                             "createdAt"
                           ],
                           "additionalProperties": false
@@ -11610,6 +12503,10 @@
                               "type": "boolean",
                               "description": "The customer spoke this message, and the recording can be played"
                             },
+                            "picture": {
+                              "type": "boolean",
+                              "description": "The customer sent a picture. The text ends with what it shows, in brackets."
+                            },
                             "createdAt": {
                               "type": "string",
                               "format": "date-time",
@@ -11624,6 +12521,7 @@
                             "form",
                             "sources",
                             "voice",
+                            "picture",
                             "createdAt"
                           ],
                           "additionalProperties": false
