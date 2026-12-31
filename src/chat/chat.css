@@ -92,6 +92,16 @@
   border-radius: 1.125rem 1.125rem 0.25rem;
 }
 
+.bubble[data-role='team'] {
+  background: color-mix(in srgb, var(--good) 14%, var(--page));
+}
+
+.writer {
+  display: block;
+  font-weight: 600;
+  color: var(--good);
+}
+
 .bubble[data-outcome='handover'] {
   background: none;
   border: 1.5px dashed var(--good);

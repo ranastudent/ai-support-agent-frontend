@@ -258,8 +258,25 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Close a conversation or open it again */
+        /** Close or open a conversation, or pause the agent in it */
         patch: operations["changeConversation"];
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write to the customer as a person. The agent is quiet for the next 24 hours. */
+        post: operations["replyToCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/conversations/{id}/messages/{messageId}/voice": {
@@ -1683,6 +1700,8 @@ export interface operations {
                             channel: "web" | "telegram" | "messenger";
                             /** @enum {string} */
                             status: "open" | "needs_human" | "closed";
+                            /** @description A person has taken over, so the agent does not answer */
+                            agentPaused: boolean;
                             /** Format: date-time */
                             lastMessageAt: string;
                             /** Format: date-time */
@@ -1756,6 +1775,8 @@ export interface operations {
                         channel: "web" | "telegram" | "messenger";
                         /** @enum {string} */
                         status: "open" | "needs_human" | "closed";
+                        /** @description A person has taken over, so the agent does not answer */
+                        agentPaused: boolean;
                         /** Format: date-time */
                         lastMessageAt: string;
                         /** Format: date-time */
@@ -1763,8 +1784,11 @@ export interface operations {
                         messages: {
                             /** Format: uuid */
                             id: string;
-                            /** @enum {string} */
-                            role: "customer" | "agent";
+                            /**
+                             * @description `team` is a person of the business
+                             * @enum {string}
+                             */
+                            role: "customer" | "agent" | "team";
                             text: string;
                             outcome: ("answered" | "conversation" | "handover") | null;
                             /** @description A form to show below the message */
@@ -1846,7 +1870,8 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    status: "open" | "closed";
+                    status?: "open" | "closed";
+                    agentPaused?: boolean;
                 };
             };
         };
@@ -1858,7 +1883,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The status is wrong */
+            /** @description A field is wrong */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1894,6 +1919,145 @@ export interface operations {
             };
             /** @description `conversation_not_found` */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    replyToCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The message, which has reached the customer */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /**
+                         * @description `team` is a person of the business
+                         * @enum {string}
+                         */
+                        role: "customer" | "agent" | "team";
+                        text: string;
+                        outcome: ("answered" | "conversation" | "handover") | null;
+                        /** @description A form to show below the message */
+                        form: {
+                            /** @enum {string} */
+                            type: "order" | "ticket";
+                            /** @description An order number, or a message to the team */
+                            value: string | null;
+                        } | null;
+                        sources: {
+                            document: string;
+                            page: number | null;
+                            quote: string;
+                        }[];
+                        /** @description The customer spoke this message, and the recording can be played */
+                        voice: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description The text is missing or too long */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `conversation_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `channel_disconnected` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `not_delivered`: Telegram or Messenger refused it */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2818,11 +2982,16 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         status: "open" | "needs_human" | "closed";
+                        /** @description A person has taken over, so the agent does not answer */
+                        agentPaused: boolean;
                         messages: {
                             /** Format: uuid */
                             id: string;
-                            /** @enum {string} */
-                            role: "customer" | "agent";
+                            /**
+                             * @description `team` is a person of the business
+                             * @enum {string}
+                             */
+                            role: "customer" | "agent" | "team";
                             text: string;
                             outcome: ("answered" | "conversation" | "handover") | null;
                             /** @description A form to show below the message */
@@ -2888,11 +3057,15 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         status: "open" | "needs_human" | "closed";
+                        /** @description Null when a person will answer */
                         message: {
                             /** Format: uuid */
                             id: string;
-                            /** @enum {string} */
-                            role: "customer" | "agent";
+                            /**
+                             * @description `team` is a person of the business
+                             * @enum {string}
+                             */
+                            role: "customer" | "agent" | "team";
                             text: string;
                             outcome: ("answered" | "conversation" | "handover") | null;
                             /** @description A form to show below the message */
@@ -2911,7 +3084,7 @@ export interface operations {
                             voice: boolean;
                             /** Format: date-time */
                             createdAt: string;
-                        };
+                        } | null;
                     };
                 };
             };
@@ -3238,11 +3411,15 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         status: "open" | "needs_human" | "closed";
+                        /** @description Null when a person will answer */
                         message: {
                             /** Format: uuid */
                             id: string;
-                            /** @enum {string} */
-                            role: "customer" | "agent";
+                            /**
+                             * @description `team` is a person of the business
+                             * @enum {string}
+                             */
+                            role: "customer" | "agent" | "team";
                             text: string;
                             outcome: ("answered" | "conversation" | "handover") | null;
                             /** @description A form to show below the message */
@@ -3261,13 +3438,16 @@ export interface operations {
                             voice: boolean;
                             /** Format: date-time */
                             createdAt: string;
-                        };
+                        } | null;
                         /** @description What the customer said, as text */
                         question: {
                             /** Format: uuid */
                             id: string;
-                            /** @enum {string} */
-                            role: "customer" | "agent";
+                            /**
+                             * @description `team` is a person of the business
+                             * @enum {string}
+                             */
+                            role: "customer" | "agent" | "team";
                             text: string;
                             outcome: ("answered" | "conversation" | "handover") | null;
                             /** @description A form to show below the message */
@@ -3492,11 +3672,15 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         status: "open" | "needs_human" | "closed";
+                        /** @description Null when a person will answer */
                         message: {
                             /** Format: uuid */
                             id: string;
-                            /** @enum {string} */
-                            role: "customer" | "agent";
+                            /**
+                             * @description `team` is a person of the business
+                             * @enum {string}
+                             */
+                            role: "customer" | "agent" | "team";
                             text: string;
                             outcome: ("answered" | "conversation" | "handover") | null;
                             /** @description A form to show below the message */
@@ -3515,7 +3699,7 @@ export interface operations {
                             voice: boolean;
                             /** Format: date-time */
                             createdAt: string;
-                        };
+                        } | null;
                     };
                 };
             };
@@ -3614,11 +3798,15 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         status: "open" | "needs_human" | "closed";
+                        /** @description Null when a person will answer */
                         message: {
                             /** Format: uuid */
                             id: string;
-                            /** @enum {string} */
-                            role: "customer" | "agent";
+                            /**
+                             * @description `team` is a person of the business
+                             * @enum {string}
+                             */
+                            role: "customer" | "agent" | "team";
                             text: string;
                             outcome: ("answered" | "conversation" | "handover") | null;
                             /** @description A form to show below the message */
@@ -3637,7 +3825,7 @@ export interface operations {
                             voice: boolean;
                             /** Format: date-time */
                             createdAt: string;
-                        };
+                        } | null;
                     };
                 };
             };

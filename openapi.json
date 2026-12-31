@@ -2517,6 +2517,10 @@
                               "closed"
                             ]
                           },
+                          "agentPaused": {
+                            "type": "boolean",
+                            "description": "A person has taken over, so the agent does not answer"
+                          },
                           "lastMessageAt": {
                             "type": "string",
                             "format": "date-time",
@@ -2536,6 +2540,7 @@
                           "id",
                           "channel",
                           "status",
+                          "agentPaused",
                           "lastMessageAt",
                           "createdAt",
                           "preview"
@@ -2697,6 +2702,10 @@
                         "closed"
                       ]
                     },
+                    "agentPaused": {
+                      "type": "boolean",
+                      "description": "A person has taken over, so the agent does not answer"
+                    },
                     "lastMessageAt": {
                       "type": "string",
                       "format": "date-time",
@@ -2721,8 +2730,10 @@
                             "type": "string",
                             "enum": [
                               "customer",
-                              "agent"
-                            ]
+                              "agent",
+                              "team"
+                            ],
+                            "description": "`team` is a person of the business"
                           },
                           "text": {
                             "type": "string"
@@ -2922,6 +2933,7 @@
                     "id",
                     "channel",
                     "status",
+                    "agentPaused",
                     "lastMessageAt",
                     "createdAt",
                     "messages"
@@ -3017,7 +3029,7 @@
       },
       "patch": {
         "operationId": "changeConversation",
-        "summary": "Close a conversation or open it again",
+        "summary": "Close or open a conversation, or pause the agent in it",
         "security": [
           {
             "accessToken": []
@@ -3047,11 +3059,11 @@
                       "open",
                       "closed"
                     ]
+                  },
+                  "agentPaused": {
+                    "type": "boolean"
                   }
-                },
-                "required": [
-                  "status"
-                ]
+                }
               }
             }
           }
@@ -3061,7 +3073,7 @@
             "description": "Changed"
           },
           "400": {
-            "description": "The status is wrong",
+            "description": "A field is wrong",
             "content": {
               "application/json": {
                 "schema": {
@@ -3144,6 +3156,381 @@
           },
           "404": {
             "description": "`conversation_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/messages": {
+      "post": {
+        "operationId": "replyToCustomer",
+        "summary": "Write to the customer as a person. The agent is quiet for the next 24 hours.",
+        "security": [
+          {
+            "accessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The message, which has reached the customer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "customer",
+                        "agent",
+                        "team"
+                      ],
+                      "description": "`team` is a person of the business"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "answered",
+                            "conversation",
+                            "handover"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "form": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "order",
+                                "ticket"
+                              ]
+                            },
+                            "value": {
+                              "description": "An order number, or a message to the team",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "value"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "A form to show below the message"
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "document": {
+                            "type": "string"
+                          },
+                          "page": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "quote": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "document",
+                          "page",
+                          "quote"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "voice": {
+                      "type": "boolean",
+                      "description": "The customer spoke this message, and the recording can be played"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "role",
+                    "text",
+                    "outcome",
+                    "form",
+                    "sources",
+                    "voice",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The text is missing or too long",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`conversation_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`channel_disconnected`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "`not_delivered`: Telegram or Messenger refused it",
             "content": {
               "application/json": {
                 "schema": {
@@ -5399,6 +5786,10 @@
                         "closed"
                       ]
                     },
+                    "agentPaused": {
+                      "type": "boolean",
+                      "description": "A person has taken over, so the agent does not answer"
+                    },
                     "messages": {
                       "type": "array",
                       "items": {
@@ -5413,8 +5804,10 @@
                             "type": "string",
                             "enum": [
                               "customer",
-                              "agent"
-                            ]
+                              "agent",
+                              "team"
+                            ],
+                            "description": "`team` is a person of the business"
                           },
                           "text": {
                             "type": "string"
@@ -5524,6 +5917,7 @@
                   },
                   "required": [
                     "status",
+                    "agentPaused",
                     "messages"
                   ],
                   "additionalProperties": false
@@ -5617,123 +6011,133 @@
                       ]
                     },
                     "message": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "role": {
-                          "type": "string",
-                          "enum": [
-                            "customer",
-                            "agent"
-                          ]
-                        },
-                        "text": {
-                          "type": "string"
-                        },
-                        "outcome": {
-                          "anyOf": [
-                            {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "role": {
                               "type": "string",
                               "enum": [
-                                "answered",
-                                "conversation",
-                                "handover"
-                              ]
+                                "customer",
+                                "agent",
+                                "team"
+                              ],
+                              "description": "`team` is a person of the business"
                             },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "form": {
-                          "anyOf": [
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "outcome": {
+                              "anyOf": [
+                                {
                                   "type": "string",
                                   "enum": [
-                                    "order",
-                                    "ticket"
+                                    "answered",
+                                    "conversation",
+                                    "handover"
                                   ]
                                 },
-                                "value": {
-                                  "description": "An order number, or a message to the team",
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
+                                {
+                                  "type": "null"
                                 }
-                              },
-                              "required": [
-                                "type",
-                                "value"
-                              ],
-                              "additionalProperties": false
+                              ]
                             },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "A form to show below the message"
-                        },
-                        "sources": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "document": {
-                                "type": "string"
-                              },
-                              "page": {
-                                "anyOf": [
-                                  {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                            "form": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "order",
+                                        "ticket"
+                                      ]
+                                    },
+                                    "value": {
+                                      "description": "An order number, or a message to the team",
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
                                   },
-                                  {
-                                    "type": "null"
+                                  "required": [
+                                    "type",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "A form to show below the message"
+                            },
+                            "sources": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "document": {
+                                    "type": "string"
+                                  },
+                                  "page": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "quote": {
+                                    "type": "string"
                                   }
-                                ]
-                              },
-                              "quote": {
-                                "type": "string"
+                                },
+                                "required": [
+                                  "document",
+                                  "page",
+                                  "quote"
+                                ],
+                                "additionalProperties": false
                               }
                             },
-                            "required": [
-                              "document",
-                              "page",
-                              "quote"
-                            ],
-                            "additionalProperties": false
-                          }
+                            "voice": {
+                              "type": "boolean",
+                              "description": "The customer spoke this message, and the recording can be played"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "role",
+                            "text",
+                            "outcome",
+                            "form",
+                            "sources",
+                            "voice",
+                            "createdAt"
+                          ],
+                          "additionalProperties": false
                         },
-                        "voice": {
-                          "type": "boolean",
-                          "description": "The customer spoke this message, and the recording can be played"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "required": [
-                        "id",
-                        "role",
-                        "text",
-                        "outcome",
-                        "form",
-                        "sources",
-                        "voice",
-                        "createdAt"
                       ],
-                      "additionalProperties": false
+                      "description": "Null when a person will answer"
                     }
                   },
                   "required": [
@@ -6485,123 +6889,133 @@
                       ]
                     },
                     "message": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "role": {
-                          "type": "string",
-                          "enum": [
-                            "customer",
-                            "agent"
-                          ]
-                        },
-                        "text": {
-                          "type": "string"
-                        },
-                        "outcome": {
-                          "anyOf": [
-                            {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "role": {
                               "type": "string",
                               "enum": [
-                                "answered",
-                                "conversation",
-                                "handover"
-                              ]
+                                "customer",
+                                "agent",
+                                "team"
+                              ],
+                              "description": "`team` is a person of the business"
                             },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "form": {
-                          "anyOf": [
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "outcome": {
+                              "anyOf": [
+                                {
                                   "type": "string",
                                   "enum": [
-                                    "order",
-                                    "ticket"
+                                    "answered",
+                                    "conversation",
+                                    "handover"
                                   ]
                                 },
-                                "value": {
-                                  "description": "An order number, or a message to the team",
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
+                                {
+                                  "type": "null"
                                 }
-                              },
-                              "required": [
-                                "type",
-                                "value"
-                              ],
-                              "additionalProperties": false
+                              ]
                             },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "A form to show below the message"
-                        },
-                        "sources": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "document": {
-                                "type": "string"
-                              },
-                              "page": {
-                                "anyOf": [
-                                  {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                            "form": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "order",
+                                        "ticket"
+                                      ]
+                                    },
+                                    "value": {
+                                      "description": "An order number, or a message to the team",
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
                                   },
-                                  {
-                                    "type": "null"
+                                  "required": [
+                                    "type",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "A form to show below the message"
+                            },
+                            "sources": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "document": {
+                                    "type": "string"
+                                  },
+                                  "page": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "quote": {
+                                    "type": "string"
                                   }
-                                ]
-                              },
-                              "quote": {
-                                "type": "string"
+                                },
+                                "required": [
+                                  "document",
+                                  "page",
+                                  "quote"
+                                ],
+                                "additionalProperties": false
                               }
                             },
-                            "required": [
-                              "document",
-                              "page",
-                              "quote"
-                            ],
-                            "additionalProperties": false
-                          }
+                            "voice": {
+                              "type": "boolean",
+                              "description": "The customer spoke this message, and the recording can be played"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "role",
+                            "text",
+                            "outcome",
+                            "form",
+                            "sources",
+                            "voice",
+                            "createdAt"
+                          ],
+                          "additionalProperties": false
                         },
-                        "voice": {
-                          "type": "boolean",
-                          "description": "The customer spoke this message, and the recording can be played"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "required": [
-                        "id",
-                        "role",
-                        "text",
-                        "outcome",
-                        "form",
-                        "sources",
-                        "voice",
-                        "createdAt"
                       ],
-                      "additionalProperties": false
+                      "description": "Null when a person will answer"
                     },
                     "question": {
                       "type": "object",
@@ -6615,8 +7029,10 @@
                           "type": "string",
                           "enum": [
                             "customer",
-                            "agent"
-                          ]
+                            "agent",
+                            "team"
+                          ],
+                          "description": "`team` is a person of the business"
                         },
                         "text": {
                           "type": "string"
@@ -7189,123 +7605,133 @@
                       ]
                     },
                     "message": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "role": {
-                          "type": "string",
-                          "enum": [
-                            "customer",
-                            "agent"
-                          ]
-                        },
-                        "text": {
-                          "type": "string"
-                        },
-                        "outcome": {
-                          "anyOf": [
-                            {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "role": {
                               "type": "string",
                               "enum": [
-                                "answered",
-                                "conversation",
-                                "handover"
-                              ]
+                                "customer",
+                                "agent",
+                                "team"
+                              ],
+                              "description": "`team` is a person of the business"
                             },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "form": {
-                          "anyOf": [
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "outcome": {
+                              "anyOf": [
+                                {
                                   "type": "string",
                                   "enum": [
-                                    "order",
-                                    "ticket"
+                                    "answered",
+                                    "conversation",
+                                    "handover"
                                   ]
                                 },
-                                "value": {
-                                  "description": "An order number, or a message to the team",
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
+                                {
+                                  "type": "null"
                                 }
-                              },
-                              "required": [
-                                "type",
-                                "value"
-                              ],
-                              "additionalProperties": false
+                              ]
                             },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "A form to show below the message"
-                        },
-                        "sources": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "document": {
-                                "type": "string"
-                              },
-                              "page": {
-                                "anyOf": [
-                                  {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                            "form": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "order",
+                                        "ticket"
+                                      ]
+                                    },
+                                    "value": {
+                                      "description": "An order number, or a message to the team",
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
                                   },
-                                  {
-                                    "type": "null"
+                                  "required": [
+                                    "type",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "A form to show below the message"
+                            },
+                            "sources": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "document": {
+                                    "type": "string"
+                                  },
+                                  "page": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "quote": {
+                                    "type": "string"
                                   }
-                                ]
-                              },
-                              "quote": {
-                                "type": "string"
+                                },
+                                "required": [
+                                  "document",
+                                  "page",
+                                  "quote"
+                                ],
+                                "additionalProperties": false
                               }
                             },
-                            "required": [
-                              "document",
-                              "page",
-                              "quote"
-                            ],
-                            "additionalProperties": false
-                          }
+                            "voice": {
+                              "type": "boolean",
+                              "description": "The customer spoke this message, and the recording can be played"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "role",
+                            "text",
+                            "outcome",
+                            "form",
+                            "sources",
+                            "voice",
+                            "createdAt"
+                          ],
+                          "additionalProperties": false
                         },
-                        "voice": {
-                          "type": "boolean",
-                          "description": "The customer spoke this message, and the recording can be played"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "required": [
-                        "id",
-                        "role",
-                        "text",
-                        "outcome",
-                        "form",
-                        "sources",
-                        "voice",
-                        "createdAt"
                       ],
-                      "additionalProperties": false
+                      "description": "Null when a person will answer"
                     }
                   },
                   "required": [
@@ -7532,123 +7958,133 @@
                       ]
                     },
                     "message": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "role": {
-                          "type": "string",
-                          "enum": [
-                            "customer",
-                            "agent"
-                          ]
-                        },
-                        "text": {
-                          "type": "string"
-                        },
-                        "outcome": {
-                          "anyOf": [
-                            {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "role": {
                               "type": "string",
                               "enum": [
-                                "answered",
-                                "conversation",
-                                "handover"
-                              ]
+                                "customer",
+                                "agent",
+                                "team"
+                              ],
+                              "description": "`team` is a person of the business"
                             },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "form": {
-                          "anyOf": [
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "outcome": {
+                              "anyOf": [
+                                {
                                   "type": "string",
                                   "enum": [
-                                    "order",
-                                    "ticket"
+                                    "answered",
+                                    "conversation",
+                                    "handover"
                                   ]
                                 },
-                                "value": {
-                                  "description": "An order number, or a message to the team",
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
+                                {
+                                  "type": "null"
                                 }
-                              },
-                              "required": [
-                                "type",
-                                "value"
-                              ],
-                              "additionalProperties": false
+                              ]
                             },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "A form to show below the message"
-                        },
-                        "sources": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "document": {
-                                "type": "string"
-                              },
-                              "page": {
-                                "anyOf": [
-                                  {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                            "form": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "order",
+                                        "ticket"
+                                      ]
+                                    },
+                                    "value": {
+                                      "description": "An order number, or a message to the team",
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
                                   },
-                                  {
-                                    "type": "null"
+                                  "required": [
+                                    "type",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "A form to show below the message"
+                            },
+                            "sources": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "document": {
+                                    "type": "string"
+                                  },
+                                  "page": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "quote": {
+                                    "type": "string"
                                   }
-                                ]
-                              },
-                              "quote": {
-                                "type": "string"
+                                },
+                                "required": [
+                                  "document",
+                                  "page",
+                                  "quote"
+                                ],
+                                "additionalProperties": false
                               }
                             },
-                            "required": [
-                              "document",
-                              "page",
-                              "quote"
-                            ],
-                            "additionalProperties": false
-                          }
+                            "voice": {
+                              "type": "boolean",
+                              "description": "The customer spoke this message, and the recording can be played"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "role",
+                            "text",
+                            "outcome",
+                            "form",
+                            "sources",
+                            "voice",
+                            "createdAt"
+                          ],
+                          "additionalProperties": false
                         },
-                        "voice": {
-                          "type": "boolean",
-                          "description": "The customer spoke this message, and the recording can be played"
-                        },
-                        "createdAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "required": [
-                        "id",
-                        "role",
-                        "text",
-                        "outcome",
-                        "form",
-                        "sources",
-                        "voice",
-                        "createdAt"
                       ],
-                      "additionalProperties": false
+                      "description": "Null when a person will answer"
                     }
                   },
                   "required": [

@@ -8,11 +8,17 @@ import { Bubble } from '../chat/Bubble';
 import { VoicePlayer } from '../chat/VoicePlayer';
 import '../chat/chat.css';
 import { LoadState } from '../ui/LoadState';
+import { usePolling } from '../ui/usePolling';
 import { describeWork, formatTime, REASON_LABELS, STATUS_LABELS } from './labels';
+import { ReplyBox } from './ReplyBox';
+
+const NEWS_EVERY_MS = 5_000;
 
 export function Conversation({ id, onChange }: { id: string; onChange: () => Promise<void> }) {
   const guard = useGuard();
-  const { data, problem, loading, reload } = useLoad<ConversationDetail>(`/conversations/${id}`);
+  const conversation = useLoad<ConversationDetail>(`/conversations/${id}`);
+  const { data, problem, loading, reload, refresh } = conversation;
+  usePolling(refresh, data && NEWS_EVERY_MS, data?.messages.length);
   const [busy, setBusy] = useState(false);
   const [changeProblem, setChangeProblem] = useState<string | null>(null);
 
@@ -88,6 +94,7 @@ export function Conversation({ id, onChange }: { id: string; onChange: () => Pro
               ))}
             </ul>
           </div>
+          <ReplyBox conversation={data} onChange={() => Promise.all([refresh(), onChange()])} />
         </>
       )}
     </section>
