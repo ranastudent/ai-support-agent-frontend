@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { useAuth } from '../auth/auth-context';
+import { InstallApp } from '../pwa/InstallApp';
 import { StatusPanel } from '../status/StatusPanel';
 import { Demo } from './Demo';
 import { Tour } from './Tour';
@@ -34,6 +35,7 @@ export function HomePage() {
           Try it in the demo shop
         </a>
       </p>
+      <InstallApp />
       <Demo />
       <Tour />
       <section className="home-steps" aria-labelledby="steps-heading">
