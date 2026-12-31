@@ -1,0 +1,47 @@
+.order-page {
+  display: grid;
+  min-height: 100vh;
+  padding: 1rem;
+  place-items: start center;
+}
+
+.order-slip {
+  flex: none;
+  width: min(30rem, 100%);
+  height: auto;
+  padding: 1.25rem;
+  border: 1.5px solid var(--line);
+  border-top: 0.5rem solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.order-slip h1 {
+  font-size: 1.75rem;
+}
+
+.order-slip h1 span {
+  display: block;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.order-slip .order-form {
+  padding: 0;
+  border: 0;
+}
+
+.order-sent {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1.5px solid var(--good);
+  border-radius: var(--radius);
+}
+
+.order-sent p {
+  margin: 0;
+}
+
+.order-sent p + p {
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
