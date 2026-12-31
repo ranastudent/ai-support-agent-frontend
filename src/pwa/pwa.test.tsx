@@ -33,6 +33,16 @@ describe('InstallApp', () => {
     expect(prompt).toHaveBeenCalledOnce();
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('offers the APK on Android', () => {
+    const agent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Linux; Android 16');
+    render(<InstallApp />);
+    expect(screen.getByRole('link', { name: 'Download the APK' })).toHaveAttribute(
+      'href',
+      '/download/ai-support-agent.apk',
+    );
+    agent.mockRestore();
+  });
 });
 
 describe('Notifications', () => {

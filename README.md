@@ -2,16 +2,28 @@
 
 Dashboard and chat widget for a support agent that answers customers from a business's own documents.
 
-**Status: complete.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. Customers check an order or leave a ticket through small forms that the AI does not see. The same agent answers in Telegram and Messenger. The owner has pages for documents, channels, conversations, tickets, orders and usage.
+**Status: complete.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. Customers check an order or leave a ticket through small forms that the AI does not see. The same agent answers in Telegram and Messenger. The owner answers customers in the same chat, teaches the agent what it did not know, and reads reports with the ratings of customers.
 
 [![A recorded tour of the demo shop and the dashboard](public/tour.jpg)](https://ai-support-agent-web.onrender.com/#tour)
 
 - Try the chat: https://ai-support-agent-web.onrender.com/shop.html
 - Watch the tour (about one minute, without sound): https://ai-support-agent-web.onrender.com/#tour
+- **Android app (APK):** https://ai-support-agent-web.onrender.com/download/ai-support-agent.apk
 - Backend: https://github.com/ranastudent/ai-support-agent-backend
 - Live site: https://ai-support-agent-web.onrender.com
 
 The free server sleeps when nobody uses it, so the first answer of the day can take about a minute.
+
+## The app: PWA and APK
+
+This frontend is also a Progressive Web App (PWA), so the dashboard works like an app on a phone or a computer: an icon, the full screen, tabs at the bottom, a start without internet, and notifications when a customer needs a person.
+
+| Way         | How                                                                                                                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PWA         | Open https://ai-support-agent-web.onrender.com in Chrome or Edge and press "Install the app". On an iPhone: Safari, Share, "Add to Home Screen".                                         |
+| Android APK | [Download ai-support-agent.apk](https://ai-support-agent-web.onrender.com/download/ai-support-agent.apk) (1 MB, Android 7 or newer) and open it. Android asks once to allow this source. |
+
+The APK shows the same live site, so both always have the newest version. How it is built: [android/README.md](android/README.md).
 
 ## Stack
 
