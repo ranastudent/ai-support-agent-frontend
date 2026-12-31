@@ -64,6 +64,8 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 - The key is public. The owner can limit the chat to certain websites on the "Chat widget" page.
 - The chat continues after a page reload for 24 hours. A browser that forbids storage inside a frame starts a new chat instead.
 - A customer can speak Bengali or English instead of typing. Each word appears in the text box while they speak: the browser sends the sound straight to Google with a key that works once (`src/chat/live.ts`). The recording can also be sent as a voice message, and it corrects the live words at the end, because they sometimes miss the last one. The microphone needs HTTPS and a browser with `MediaRecorder`.
+- A customer can send a picture. The browser makes it smaller first, which also removes the place where it was taken (`src/chat/picture.ts`).
+- A customer can order in the chat and pay in cash on delivery. Telegram and Messenger cannot show a form, so their customers fill in the same one at `/order.html`.
 - The free server sleeps. `embed.js` wakes it as soon as the website opens, and the chat counts down the seconds and opens by itself.
 - The owner can answer a customer in the chat. Both sides look for new messages every few seconds while the page is visible (`src/ui/usePolling.ts`), because the free server cannot keep connections open.
 - The dashboard can be installed on a phone (`src/pwa`). The build writes `sw.js` with the names of all files that the dashboard needs, so the app opens without internet. Answers of the API are never kept on the device.
