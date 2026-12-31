@@ -2,6 +2,7 @@
   "name": "ai-support-agent-frontend",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Dashboard and chat widget for a multi-tenant AI support agent.",
   "engines": {
