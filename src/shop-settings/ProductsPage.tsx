@@ -3,6 +3,7 @@ import { ApiError, errorMessage, type ProductInfo, type Shop } from '../api/clie
 import { callAwake } from '../auth/session';
 import { useGuard } from '../auth/useGuard';
 import { useLoad } from '../auth/useLoad';
+import { CsvBox } from '../csv/CsvBox';
 import { Field } from '../ui/Field';
 import { LoadState } from '../ui/LoadState';
 import { DeliveryForm } from './DeliveryForm';
@@ -35,6 +36,12 @@ export function ProductsPage() {
             <h2 id="add-heading">Add a product</h2>
             <ProductForm onSave={(product) => change('POST', '/products', product)} />
           </section>
+          <CsvBox
+            path="/shop/products"
+            what="products"
+            hint="A file needs the columns Name and Price, and can have In stock. A product with a known name gets the new price. In Excel, save the file as CSV UTF-8."
+            onDone={reload}
+          />
           {data.products.length === 0 && <p>No products yet.</p>}
           <ul className="products">
             {data.products.map((product) => (

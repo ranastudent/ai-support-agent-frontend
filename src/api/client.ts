@@ -33,6 +33,7 @@ export type Shop = Json<paths['/api/v1/shop']['get']['responses'][200]>;
 export type ShopSettings = Json<paths['/api/v1/shop']['put']['requestBody']>;
 export type ProductInfo = Shop['products'][number];
 export type OrderInfo = Json<paths['/api/v1/orders']['get']['responses'][200]>['orders'][number];
+export type ImportResult = Json<paths['/api/v1/orders/csv']['post']['responses'][200]>;
 export type TicketList = Json<paths['/api/v1/tickets']['get']['responses'][200]>;
 export type Usage = Json<paths['/api/v1/usage']['get']['responses'][200]>;
 export type ConversationList = Json<paths['/api/v1/conversations']['get']['responses'][200]>;
@@ -116,7 +117,7 @@ export async function callApi<T>(path: string, options: Options = {}): Promise<T
 
 function readBody(response: Response): Promise<unknown> {
   if (response.status === 204) return Promise.resolve(undefined);
-  const isFile = /^(audio|image)\//.test(response.headers.get('Content-Type') ?? '');
+  const isFile = /^(audio\/|image\/|text\/csv)/.test(response.headers.get('Content-Type') ?? '');
   return isFile ? response.blob() : response.json();
 }
 

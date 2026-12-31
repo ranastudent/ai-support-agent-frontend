@@ -703,3 +703,40 @@ it('has a privacy policy in both languages', async () => {
   await press('বাংলা');
   expect(screen.getByRole('heading', { name: 'কীভাবে আপনার তথ্য মুছবেন' })).toBeVisible();
 });
+
+describe('orders from a spreadsheet', () => {
+  const result = {
+    added: 1,
+    changed: 1,
+    same: 0,
+    leftOut: 1,
+    problems: [{ line: 4, message: 'A new order needs a phone number.' }],
+    ignoredColumns: ['Colour'],
+    sample: [{ 'Order number': 'DT-7', Customer: 'Rahim' }],
+  };
+
+  it('are shown first, and saved after a click', async () => {
+    api['POST /orders/csv?check=true'] = () => Response.json(result);
+    api['POST /orders/csv'] = () => Response.json(result);
+    await open('/dashboard/orders');
+    fireEvent.click(screen.getByText('Excel or Google Sheets'));
+    fireEvent.change(screen.getByLabelText('Choose a CSV file'), {
+      target: { files: [new File(['number'], 'january.csv')] },
+    });
+    await wait();
+    const preview = within(screen.getByRole('region', { name: 'What is in january.csv' }));
+    expect(preview.getByRole('cell', { name: 'Rahim' })).toBeVisible();
+    expect(preview.getByText('A new order needs a phone number.')).toBeVisible();
+    expect(calls.map(({ call }) => call)).not.toContain('POST /orders/csv');
+    await press('Save 2 rows');
+    expect(screen.getByText('Done: 1 added, 1 changed, 1 row left out.')).toBeVisible();
+  });
+
+  it('are found by a part of the number, the name or the phone', async () => {
+    api['GET /orders?search=017'] = () => Response.json({ orders: [] });
+    await open('/dashboard/orders');
+    fireEvent.change(screen.getByLabelText('Find an order'), { target: { value: '017 ' } });
+    await wait(400);
+    expect(screen.getByText('No order matches “017”.')).toBeVisible();
+  });
+});
