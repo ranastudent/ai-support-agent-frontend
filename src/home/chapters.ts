@@ -1,13 +1,27 @@
-/** The starts in seconds belong to `public/tour.mp4`. Change them together. */
+/** The starts in seconds belong to `public/guide.mp4`. Change them together. */
 export const RECORDED_ON = '31 December 2026';
-export const CHAPTERS = [
-  { start: 0, title: 'An invented shop with a real agent' },
-  { start: 4.7, title: 'An answer with its proof' },
-  { start: 15, title: 'A question in Bengali' },
-  { start: 23.3, title: 'A problem goes to a person' },
-  { start: 33.1, title: 'An order, only with the right email' },
-  { start: 47.9, title: 'The owner uploads files' },
-  { start: 55.1, title: 'Every conversation with its sources' },
-  { start: 62.3, title: 'What the AI did each day' },
-  { start: 68.1, title: 'Telegram and Messenger' },
+export const PARTS = [
+  {
+    title: 'Set it up',
+    chapters: [
+      { start: 0, title: 'What you will do' },
+      { start: 9, title: 'Create your account' },
+      { start: 17.1, title: 'Upload your files' },
+      { start: 26.9, title: 'Add your products' },
+      { start: 34.1, title: 'Make the chat look like you' },
+      { start: 40.4, title: 'Put it on your website' },
+      { start: 54.4, title: 'WordPress and Shopify' },
+      { start: 60.2, title: 'Your customers ask' },
+    ],
+  },
+  {
+    title: 'Use it every day',
+    chapters: [
+      { start: 84.3, title: 'Answer a customer yourself' },
+      { start: 94.6, title: 'Teach the agent' },
+      { start: 103.9, title: 'Change prices and policies' },
+      { start: 113.8, title: 'Orders and reports' },
+      { start: 121.9, title: 'Invite your team' },
+    ],
+  },
 ];
