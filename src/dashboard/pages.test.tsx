@@ -6,6 +6,7 @@ import type {
   ConversationDetail,
   ConversationList,
   OrderInfo,
+  Teaching,
   TicketList,
   Usage,
   WidgetSettings,
@@ -436,4 +437,86 @@ it('jumps to a chapter of the tour', async () => {
     'step',
   );
   play.mockRestore();
+});
+
+describe('teach page', () => {
+  const asked = {
+    id: 'q1',
+    question: 'Do you wrap gifts?',
+    times: 3,
+    conversationId: 'c1',
+    askedAt: at,
+  };
+  const taught = {
+    id: 't1',
+    question: 'Where can I park?',
+    answer: 'You can park behind the shop.',
+    status: 'pending',
+    error: null,
+    createdAt: at,
+  } as const;
+  let state: Teaching;
+
+  beforeEach(() => {
+    state = { unanswered: [asked], answers: [taught] };
+    api['GET /teaching'] = () => Response.json(state);
+  });
+
+  it('turns an open question into an answer', async () => {
+    api['POST /teaching/answers'] = () => {
+      state = { unanswered: [], answers: [taught] };
+      return Response.json(taught, { status: 201 });
+    };
+    await open('/dashboard/teach');
+    expect(screen.getByText('Asked 3 times')).toBeVisible();
+    await press('Answer');
+    const [answer] = screen.getAllByLabelText('Answer');
+    expect(answer).toHaveFocus();
+    fireEvent.change(answer!, { target: { value: 'Yes, for 50 taka.' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Teach the agent' })[0]!);
+    await wait();
+    expect(calls.find(({ call }) => call === 'POST /teaching/answers')?.body).toEqual({
+      question: asked.question,
+      answer: 'Yes, for 50 taka.',
+      unansweredId: 'q1',
+    });
+    expect(screen.queryByText(asked.question)).toBeNull();
+    expect(screen.getByText(/No question is open/)).toBeVisible();
+  });
+
+  it('shows when the agent has learned an answer', async () => {
+    await open('/dashboard/teach');
+    expect(screen.getByText('Waiting')).toBeVisible();
+    state = { ...state, answers: [{ ...taught, status: 'ready' }] };
+    await wait(4_000);
+    expect(screen.getByText('Ready')).toBeVisible();
+  });
+
+  it('explains what is wrong with an answer, and keeps the text', async () => {
+    api['POST /teaching/answers'] = () =>
+      Response.json(
+        { error: { code: 'x', message: 'No.', fields: { answer: 'Write a full sentence.' } } },
+        { status: 400 },
+      );
+    await open('/dashboard/teach');
+    fireEvent.change(screen.getByLabelText('Answer'), { target: { value: 'Yes' } });
+    await press('Teach the agent');
+    expect(screen.getByLabelText('Answer')).toBeInvalid();
+    expect(screen.getByLabelText('Answer')).toHaveValue('Yes');
+    api['POST /teaching/answers'] = () =>
+      Response.json({ error: { code: 'x', message: 'Already there.' } }, { status: 409 });
+    await press('Teach the agent');
+    expect(screen.getByRole('alert')).toHaveTextContent('Already there.');
+  });
+
+  it('dismisses a question, and asks before it deletes an answer', async () => {
+    api['DELETE /teaching/questions/q1'] = () => new Response(null, { status: 204 });
+    api['DELETE /teaching/answers/t1'] = () => new Response(null, { status: 204 });
+    await open('/dashboard/teach');
+    await press('Not needed');
+    await press('Delete the answer to Where can I park?');
+    expect(calls.filter(({ call }) => call.startsWith('DELETE'))).toHaveLength(1);
+    await press('Yes, delete it');
+    expect(calls.some(({ call }) => call === 'DELETE /teaching/answers/t1')).toBe(true);
+  });
 });
