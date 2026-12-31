@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { useAuth } from '../auth/auth-context';
+import { APK } from '../pwa/install';
 import { InstallApp } from '../pwa/InstallApp';
 import { StatusPanel } from '../status/StatusPanel';
 import { Demo } from './Demo';
@@ -54,6 +55,16 @@ export function HomePage() {
             <p>See every conversation with its sources, and answer the ones that need you.</p>
           </li>
         </ol>
+      </section>
+      <section className="home-steps" aria-labelledby="app-heading">
+        <h2 id="app-heading">The dashboard as an app</h2>
+        <p>
+          In Chrome or Edge, open the menu and choose to install this site. On Android you can also{' '}
+          <a href={APK} download>
+            download the APK
+          </a>{' '}
+          (1 MB). The app tells you when a customer needs a person.
+        </p>
       </section>
       <StatusPanel />
     </main>
