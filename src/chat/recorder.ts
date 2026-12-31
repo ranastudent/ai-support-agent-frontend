@@ -8,6 +8,7 @@ export const canRecord = () =>
   typeof MediaRecorder !== 'undefined' && navigator.mediaDevices?.getUserMedia !== undefined;
 
 export type Recording = {
+  stream: MediaStream;
   /** How loud it is now, from 0 to 1. */
   readLevel: () => number;
   /** Ends the recording and turns the microphone off. Later calls give the same recording. */
@@ -50,6 +51,7 @@ export async function startRecording(): Promise<Recording> {
     meter.close();
   };
   return {
+    stream,
     readLevel: meter.read,
     finish: () => {
       stop();

@@ -9,6 +9,7 @@ const TRUST_ANSWER_FOR_MS = 5 * 60_000;
 
 let lastAnswerAt = -Infinity;
 let waking: Promise<void> | null = null;
+let askedAt: number | null = null;
 
 /**
  * Resolves once the server answers. Pages with a form call this when they open, so the
@@ -20,17 +21,28 @@ export function wakeServer(): Promise<void> {
   return waking;
 }
 
+/** Counts the time in which the website around the chat already waited for the server. */
+export function waitedEarlier(ms: number) {
+  if (ms > 0 && ms < GIVE_UP_AFTER_MS) askedAt = Date.now() - ms;
+}
+
+/** How long the server has been waking up. */
+export const waitedMs = () => (askedAt === null ? SLOW_AFTER_MS : Date.now() - askedAt);
+
 async function keepAsking() {
+  askedAt ??= Date.now();
   const deadline = Date.now() + GIVE_UP_AFTER_MS;
   while (Date.now() < deadline) {
     try {
       await fetchStatus(AbortSignal.timeout(deadline - Date.now()));
       lastAnswerAt = Date.now();
+      askedAt = null;
       return;
     } catch {
       await new Promise((resolve) => setTimeout(resolve, RETRY_EVERY_MS));
     }
   }
+  askedAt = null;
   throw new UnreachableError();
 }
 
@@ -38,4 +50,5 @@ async function keepAsking() {
 export function resetWakeState() {
   lastAnswerAt = -Infinity;
   waking = null;
+  askedAt = null;
 }

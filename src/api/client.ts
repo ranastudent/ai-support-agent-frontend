@@ -12,6 +12,10 @@ export type StartedChat = Json<paths['/api/v1/chat']['post']['responses'][201]>;
 export type Chat = Json<paths['/api/v1/chat/messages']['get']['responses'][200]>;
 export type ChatMessage = Chat['messages'][number];
 export type SentMessage = Json<paths['/api/v1/chat/messages']['post']['responses'][201]>;
+export type LiveSession = Json<paths['/api/v1/chat/live-voice']['post']['responses'][201]>;
+export type VoiceLanguage = NonNullable<
+  NonNullable<paths['/api/v1/chat/transcript']['post']['parameters']['query']>['language']
+>;
 export type SentVoice = Json<paths['/api/v1/chat/voice-messages']['post']['responses'][201]>;
 export type ChannelInfo = Json<paths['/api/v1/channels/telegram']['post']['responses'][201]>;
 export type FormInput =

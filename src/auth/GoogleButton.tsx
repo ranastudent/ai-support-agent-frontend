@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { errorMessage } from '../api/client';
 import { useIsSlow } from '../ui/useIsSlow';
+import { Waking } from '../ui/Waking';
 import { loadGoogle, onGoogleCredential, type GoogleApi } from './google';
 
 // Google draws the button with a fixed width and accepts only this range.
@@ -88,10 +89,7 @@ export function GoogleButton({ onCredential, problem = null }: Props) {
         </p>
       )}
       <p role="status" className="hint">
-        {busy &&
-          (slow
-            ? 'The server is waking up. This can take about a minute.'
-            : 'Checking your Google account…')}
+        {busy && (slow ? <Waking /> : 'Checking your Google account…')}
       </p>
     </div>
   );
