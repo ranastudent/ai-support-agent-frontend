@@ -15,6 +15,38 @@
   border-radius: 1rem;
 }
 
+.bell {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 1rem;
+}
+
+.bell[data-on='true'] {
+  color: var(--surface);
+  background: var(--good);
+}
+
+.bell[data-on='true'] svg {
+  transform-origin: top;
+  animation: ring 0.9s ease-in-out;
+}
+
+@keyframes ring {
+  20%,
+  60% {
+    transform: rotate(14deg);
+  }
+
+  40%,
+  80% {
+    transform: rotate(-14deg);
+  }
+}
+
 .install p {
   margin: 0.25rem 0 0;
   color: var(--muted);
