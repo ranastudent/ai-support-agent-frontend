@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#F4F0FC</color>
+    <color name="tabs">#FFFFFF</color>
+    <!-- Chrome picks one of each pair itself. -->
+    <color name="background_dark">#150D2C</color>
+    <color name="tabs_dark">#221742</color>
+    <color name="icon">#221047</color>
+</resources>
