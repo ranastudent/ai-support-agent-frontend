@@ -3,7 +3,9 @@ import {
   callApi,
   type Account,
   type DeleteBusinessInput,
+  type GoogleJoinInput,
   type GoogleLoginInput,
+  type JoinInput,
   type LoginInput,
   type Session,
   type SignupInput,
@@ -46,6 +48,18 @@ export async function logIn(input: LoginInput): Promise<Account> {
 export async function logInWithGoogle(input: GoogleLoginInput): Promise<Account> {
   await wakeServer();
   start(await callApi<Session>('/auth/google', { method: 'POST', body: input }));
+  return fetchAccount();
+}
+
+export async function join(input: JoinInput): Promise<Account> {
+  await wakeServer();
+  start(await callApi<Session>('/auth/join', { method: 'POST', body: input }));
+  return fetchAccount();
+}
+
+export async function joinWithGoogle(input: GoogleJoinInput): Promise<Account> {
+  await wakeServer();
+  start(await callApi<Session>('/auth/google/join', { method: 'POST', body: input }));
   return fetchAccount();
 }
 

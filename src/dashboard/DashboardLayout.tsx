@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/auth-context';
+import { ROLE_NAMES, useMay } from '../auth/rights';
 import { turnOffNotifications } from '../pwa/notifications';
 import { useOnline } from '../pwa/useOnline';
 import { Icon } from '../ui/Icon';
@@ -20,10 +21,25 @@ const TABS = [
   },
 ];
 
+/** The rest, with the lowest role that may open each page. */
+const MORE = [
+  { to: '/dashboard/documents', name: 'Documents', role: 'manager' },
+  { to: '/dashboard/teach', name: 'Teach', role: 'manager' },
+  { to: '/dashboard/widget', name: 'Chat widget', role: 'manager' },
+  { to: '/dashboard/channels', name: 'Channels', role: 'owner' },
+  { to: '/dashboard/products', name: 'Products', role: 'manager' },
+  { to: '/dashboard/orders', name: 'Orders', role: 'staff' },
+  { to: '/dashboard/reports', name: 'Reports', role: 'manager' },
+  { to: '/dashboard/usage', name: 'Usage', role: 'manager' },
+  { to: '/dashboard/team', name: 'Team', role: 'owner' },
+  { to: '/dashboard/account', name: 'Your data', role: 'owner' },
+] as const;
+
 export function DashboardLayout() {
   const { state, logOut } = useAuth();
   const [failed, setFailed] = useState(false);
   const online = useOnline();
+  const may = useMay();
   const { pathname } = useLocation();
   // The menu closes when another page opens.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
@@ -37,7 +53,9 @@ export function DashboardLayout() {
       <header className="topbar">
         <div className="who">
           <strong>{business.name}</strong>
-          <span>{user.email}</span>
+          <span>
+            {user.role === 'owner' ? user.email : `${user.name}, ${ROLE_NAMES[user.role]}`}
+          </span>
         </div>
         <nav
           aria-label="Dashboard"
@@ -62,15 +80,11 @@ export function DashboardLayout() {
             More
           </button>
           <div id="more-pages" className="more-pages" data-open={menuOpen} onClick={closeMenu}>
-            <NavLink to="/dashboard/documents">Documents</NavLink>
-            <NavLink to="/dashboard/teach">Teach</NavLink>
-            <NavLink to="/dashboard/widget">Chat widget</NavLink>
-            <NavLink to="/dashboard/channels">Channels</NavLink>
-            <NavLink to="/dashboard/products">Products</NavLink>
-            <NavLink to="/dashboard/orders">Orders</NavLink>
-            <NavLink to="/dashboard/reports">Reports</NavLink>
-            <NavLink to="/dashboard/usage">Usage</NavLink>
-            <NavLink to="/dashboard/account">Your data</NavLink>
+            {MORE.filter(({ role }) => may(role)).map(({ to, name }) => (
+              <NavLink key={to} to={to}>
+                {name}
+              </NavLink>
+            ))}
           </div>
         </nav>
         <button

@@ -13,6 +13,8 @@ const account = {
     emailVerified: false,
     hasGoogle: false,
     hasPassword: true,
+    name: null,
+    role: 'owner',
   },
   business: { id: 'b1', name: 'Dhaka Tea House' },
 };
@@ -118,6 +120,37 @@ describe('signup', () => {
     );
     expect(screen.getByLabelText('Password')).toHaveFocus();
     expect(screen.getByLabelText('Email')).toHaveValue('owner@shop.com');
+  });
+});
+
+describe('an invitation', () => {
+  it('shows who invites, and makes a login', async () => {
+    const sent: unknown[] = [];
+    api['/auth/invitation'] = (init) => {
+      sent.push(JSON.parse(init.body as string));
+      return Response.json({ businessName: 'Dhaka Tea House', name: 'Rahim', role: 'staff' });
+    };
+    api['/auth/join'] = (init) => {
+      sent.push(JSON.parse(init.body as string));
+      return session('token-1')();
+    };
+    await open('/join#secret');
+    expect(screen.getByRole('heading', { name: 'Join Dhaka Tea House' })).toBeVisible();
+    fill('Email', 'rahim@shop.com');
+    fill('Choose a password', 'long password');
+    await press('Join the team');
+    expect(sent).toEqual([
+      { token: 'secret' },
+      { token: 'secret', email: 'rahim@shop.com', password: 'long password' },
+    ]);
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+  });
+
+  it('says so when the link is used or too old', async () => {
+    api['/auth/invitation'] = refusal(404);
+    await open('/join#old');
+    expect(screen.getByRole('heading', { name: 'This link does not work' })).toBeVisible();
+    expect(screen.getByRole('alert')).toHaveTextContent('The API said no.');
   });
 });
 

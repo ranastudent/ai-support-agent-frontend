@@ -8,6 +8,7 @@ import type {
   OrderInfo,
   Report,
   Shop,
+  Team,
   Teaching,
   TicketList,
   Usage,
@@ -17,7 +18,15 @@ import { resetWakeState } from '../api/wake';
 import { App } from '../App';
 
 const account = {
-  user: { id: 'u', email: 'a@b.c', emailVerified: true, hasGoogle: true, hasPassword: false },
+  user: {
+    id: 'u',
+    email: 'a@b.c',
+    emailVerified: true,
+    hasGoogle: true,
+    hasPassword: false,
+    name: null,
+    role: 'owner',
+  },
   business: { id: 'b', name: 'Dhaka Tea House' },
 };
 const settings: WidgetSettings = {
@@ -738,5 +747,72 @@ describe('orders from a spreadsheet', () => {
     fireEvent.change(screen.getByLabelText('Find an order'), { target: { value: '017 ' } });
     await wait(400);
     expect(screen.getByText('No order matches “017”.')).toBeVisible();
+  });
+});
+
+describe('team', () => {
+  const team: Team = {
+    members: [
+      { id: 'u', name: null, email: 'a@b.c', role: 'owner', joinedAt: at },
+      { id: 'm', name: 'Rahim', email: 'rahim@b.c', role: 'staff', joinedAt: at },
+    ],
+    invitations: [],
+  };
+  const logInAs = (role: 'staff' | 'manager') => {
+    api['GET /me'] = () =>
+      Response.json({ ...account, user: { ...account.user, name: 'Rahim', role } });
+  };
+
+  it('gets a link for a new person, a new role, and loses a member', async () => {
+    const invitation = { id: 'i', name: 'Karima', role: 'manager', expiresAt: at } as const;
+    api['GET /team'] = () => Response.json(team);
+    api['POST /team/invitations'] = () => Response.json({ ...invitation, token: 'secret' });
+    api['PATCH /team/members/m'] = () => new Response(null, { status: 204 });
+    api['DELETE /team/members/m'] = () => new Response(null, { status: 204 });
+    await open('/dashboard/team');
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Karima' } });
+    fireEvent.click(screen.getByRole('radio', { name: /^Manager/ }));
+    api['GET /team'] = () => Response.json({ ...team, invitations: [invitation] });
+    await press('Make an invitation link');
+    expect(calls).toContainEqual({
+      call: 'POST /team/invitations',
+      body: { name: 'Karima', role: 'manager' },
+    });
+    expect(screen.getByText(/\/join#secret$/)).toBeVisible();
+    expect(screen.getByText(/^Invited as Manager/)).toBeVisible();
+
+    fireEvent.change(screen.getByLabelText('Role of Rahim'), { target: { value: 'manager' } });
+    await wait();
+    expect(calls).toContainEqual({ call: 'PATCH /team/members/m', body: { role: 'manager' } });
+    await press('Remove Rahim');
+    await press('Remove');
+    expect(calls.map(({ call }) => call)).toContain('DELETE /team/members/m');
+  });
+
+  it('shows support only what the role allows', async () => {
+    logInAs('staff');
+    await open('/dashboard');
+    const links = screen.getAllByRole('link').map((link) => link.textContent);
+    expect(links).toEqual(expect.arrayContaining(['Conversations', 'Tickets', 'Orders']));
+    for (const name of ['Documents', 'Products', 'Team', 'Your data', 'Add documents'])
+      expect(links).not.toContain(name);
+    expect(screen.getByText('Rahim, Support')).toBeInTheDocument();
+    expect(calls.map(({ call }) => call)).not.toContain('GET /documents');
+  });
+
+  it.each([
+    ['staff', '/dashboard/products'],
+    ['manager', '/dashboard/team'],
+  ] as const)('keeps %s out of %s', async (role, path) => {
+    logInAs(role);
+    await open(path);
+    expect(screen.getByRole('heading', { name: 'Not for your role' })).toBeVisible();
+  });
+
+  it('gives support no button that deletes a conversation', async () => {
+    logInAs('staff');
+    await open('/dashboard/conversations/c1');
+    expect(screen.getByLabelText('Your answer')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Delete this conversation' })).toBeNull();
   });
 });
