@@ -431,13 +431,6 @@ form > .problem {
   }
 }
 
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-}
-
 /* Conversations ---------------------------------------------------------- */
 
 .filters {

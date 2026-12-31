@@ -2,6 +2,7 @@ import {
   ApiError,
   callApi,
   type Account,
+  type DeleteBusinessInput,
   type GoogleLoginInput,
   type LoginInput,
   type Session,
@@ -72,6 +73,14 @@ export async function logOut(): Promise<void> {
   await wakeServer();
   await callApi('/auth/logout', { method: 'POST' });
   end();
+}
+
+export async function deleteBusiness(input: DeleteBusinessInput): Promise<void> {
+  await wakeServer();
+  await callAsUser('/business', { method: 'DELETE', body: input });
+  end();
+  // Only removes the cookie, which opens nothing any more.
+  await callApi('/auth/logout', { method: 'POST' }).catch(() => {});
 }
 
 const fetchAccount = () => callAsUser<Account>('/me');

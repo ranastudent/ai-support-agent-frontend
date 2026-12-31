@@ -70,6 +70,7 @@ export function DashboardLayout() {
             <NavLink to="/dashboard/orders">Orders</NavLink>
             <NavLink to="/dashboard/reports">Reports</NavLink>
             <NavLink to="/dashboard/usage">Usage</NavLink>
+            <NavLink to="/dashboard/account">Your data</NavLink>
           </div>
         </nav>
         <button

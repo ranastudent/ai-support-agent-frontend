@@ -1,8 +1,17 @@
 import { createContext, useContext } from 'react';
-import type { Account, GoogleLoginInput, LoginInput, SignupInput } from '../api/client';
+import type {
+  Account,
+  DeleteBusinessInput,
+  GoogleLoginInput,
+  LoginInput,
+  SignupInput,
+} from '../api/client';
 
 export type AuthState =
-  { phase: 'restoring' | 'unreachable' | 'guest' } | { phase: 'loggedIn'; account: Account };
+  | { phase: 'restoring' | 'unreachable' }
+  /** `deleted` is true right after the owner deleted the business. */
+  | { phase: 'guest'; deleted?: boolean }
+  | { phase: 'loggedIn'; account: Account };
 
 export type Auth = {
   state: AuthState;
@@ -13,6 +22,8 @@ export type Auth = {
   /** Connects Google to the account that is logged in. */
   linkGoogle: (credential: string) => Promise<void>;
   logOut: () => Promise<void>;
+  /** Deletes the account with everything that belongs to the business. */
+  deleteBusiness: (input: DeleteBusinessInput) => Promise<void>;
   /** For a page whose call finds that the login has ended. */
   sessionEnded: () => void;
   /** Tries again to continue an earlier login. */

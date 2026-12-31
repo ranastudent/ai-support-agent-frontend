@@ -618,3 +618,16 @@ describe('the rating', () => {
     expect(screen.queryByText('Did this help you?')).toBeNull();
   });
 });
+
+it('deletes the chat after a second question, and starts a new one', async () => {
+  api['DELETE /chat/messages'] = () => new Response(null, { status: 204 });
+  await open();
+  expect(screen.queryByRole('button', { name: 'Delete this chat' })).toBeNull();
+  await write('How much is green tea?');
+  fireEvent.click(screen.getByRole('button', { name: 'Delete this chat' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+  await wait();
+  expect(calls.map(({ call }) => call)).toContain('DELETE /chat/messages');
+  expect(screen.queryByText('How much is green tea?')).toBeNull();
+  expect(input()).toBeVisible();
+});

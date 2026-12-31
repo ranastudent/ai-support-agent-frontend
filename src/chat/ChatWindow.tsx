@@ -10,6 +10,7 @@ import { joinWords } from './live';
 import { MAX_CAPTION, shrinkPicture } from './picture';
 import { PictureView } from './PictureView';
 import { canRecord } from './recorder';
+import { ConfirmButton } from '../ui/ConfirmButton';
 import { Rating } from './Rating';
 import { RecorderBar } from './RecorderBar';
 import { useChat, type ShownMessage } from './useChat';
@@ -334,8 +335,24 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
                 ? 'Google describes your picture to the AI, so show nothing private. It is deleted after 30 days.'
                 : chat.withPerson
                   ? 'A person from the team reads this chat, and the answer appears here.'
-                  : 'An AI answers and can be wrong. Google processes the messages, so share nothing private.'}
+                  : 'An AI answers and can be wrong. Google processes the messages, so share nothing private.'}{' '}
+            <a href="/privacy" target="_blank" rel="noreferrer">
+              Privacy
+            </a>
           </p>
+          {messages.length > 0 && !speaking && !busy && (
+            <div className="chat-delete">
+              <ConfirmButton
+                label="Delete this chat"
+                question="Your messages, pictures and requests to the team are deleted for good. An order stays with the shop."
+                confirm="Delete"
+                onConfirm={async () => {
+                  cancelVoice();
+                  await chat.forget();
+                }}
+              />
+            </div>
+          )}
         </>
       )}
     </main>
