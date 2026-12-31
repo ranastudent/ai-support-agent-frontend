@@ -22,7 +22,7 @@ The picture opens the guide: from a new account to the chat on your own website,
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Tech stack](#tech-stack)
-- [Getting started](#getting-started)
+- [Run it on your own computer](#run-it-on-your-own-computer)
 - [Environment variables](#environment-variables)
 - [Commands](#commands)
 - [Add the chat to a website](#add-the-chat-to-a-website)
@@ -88,18 +88,63 @@ On a phone, in the dark theme:
 
 The fonts are Baloo Da 2 and Hind Siliguri, which cover Latin and Bengali.
 
-## Getting started
+## Run it on your own computer
 
-You need Node.js 24 and the [backend](https://github.com/ranastudent/ai-support-agent-backend#getting-started) running at http://localhost:4000.
+This guide works on Windows, macOS and Linux. The website needs the [backend](https://github.com/ranastudent/ai-support-agent-backend) for accounts, documents and answers, so set that up first.
+
+### What you need
+
+- [Git](https://git-scm.com/downloads), to download the code.
+- [Node.js 24](https://nodejs.org). Check it with `node -v`, which must start with `v24`.
+- The backend, running at http://localhost:4000. Its [step-by-step guide](https://github.com/ranastudent/ai-support-agent-backend#run-it-on-your-own-computer) covers the database and the AI key.
+
+### 1. Start the backend
+
+Follow the backend guide until http://localhost:4000/api/v1/status shows `"status":"ok"`. Leave that terminal open.
+
+### 2. Get the frontend and start it
+
+Open a **second** terminal (on Windows: PowerShell) in the folder where you keep your projects. Skip the first command if you already downloaded the frontend with the backend guide.
 
 ```sh
 git clone https://github.com/ranastudent/ai-support-agent-frontend.git
 cd ai-support-agent-frontend
-npm install
+npm ci
 npm run dev
 ```
 
-The site is then at http://localhost:5173.
+`npm ci` installs exactly the package versions that the project was tested with. The site is then at http://localhost:5173. No settings file is needed: the site sends `/api` to port 4000 by itself.
+
+### 3. Try it
+
+1. Open http://localhost:5173/signup and create an account. The email is not checked, so `owner@example.com` works.
+2. Open **Documents**, upload a small TXT or PDF file, and wait until it says **Ready**.
+3. Open **Chat widget**, press **Try it on a test page**, and ask the chat something from your file.
+
+The demo shop at `/shop.html` belongs to the live site, so its chat does not work on your computer. Use the test page instead.
+
+Press `Ctrl + C` in a terminal to stop that part. The next time, only `npm run dev` in both folders is needed.
+
+### 4. Optional: login with Google
+
+Create an OAuth client id in the Google Cloud Console, and put the same id into both `.env` files: `VITE_GOOGLE_CLIENT_ID` here, and `GOOGLE_CLIENT_ID` in the backend. Then start both again. See [Environment variables](#environment-variables).
+
+### Get a newer version
+
+```sh
+git pull
+npm ci
+```
+
+### If something does not work
+
+| What you see                                         | What to do                                                                        |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Unsupported engine`, or odd errors while installing | Check `node -v`. The project needs Node.js 24                                     |
+| PowerShell says that running scripts is disabled     | Use `npm.cmd` instead of `npm`, or use Command Prompt                             |
+| The site opens, but signup or login fails            | Start the backend, and check http://localhost:4000/api/v1/status                  |
+| The site opens at another port than 5173             | Port 5173 is in use. Stop the other program, because the backend expects this one |
+| There is no Google button                            | That is normal without `VITE_GOOGLE_CLIENT_ID`. Use an email and a password       |
 
 ## Environment variables
 
