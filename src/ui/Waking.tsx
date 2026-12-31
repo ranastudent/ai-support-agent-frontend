@@ -1,17 +1,20 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { waitedMs } from '../api/wake';
+import { SLOW_AFTER_MS, waitedMs } from '../api/wake';
 import './waking.css';
 
 /** The free server needed 35 seconds when this was measured. A countdown should not end too early. */
 const EXPECTED_SECONDS = 40;
 
-const readSecondsLeft = () => Math.max(0, Math.ceil(EXPECTED_SECONDS - waitedMs() / 1000));
+/** This text appears only after `SLOW_AFTER_MS`. The server may have been asked before that. */
+const readStart = () => Date.now() - Math.max(SLOW_AFTER_MS, waitedMs());
 
 /** Counts down while the free server starts. The page goes on by itself when it answers. */
 export function Waking({ what = 'The server' }: { what?: string }) {
-  const [left, setLeft] = useState(readSecondsLeft);
+  const [startedAt] = useState(readStart);
+  const [now, setNow] = useState(Date.now);
+  const left = Math.max(0, Math.ceil(EXPECTED_SECONDS - (now - startedAt) / 1000));
   useEffect(() => {
-    const timer = setInterval(() => setLeft(readSecondsLeft()), 1000);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 

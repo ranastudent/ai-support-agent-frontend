@@ -27,7 +27,7 @@ export function waitedEarlier(ms: number) {
 }
 
 /** How long the server has been waking up. */
-export const waitedMs = () => (askedAt === null ? SLOW_AFTER_MS : Date.now() - askedAt);
+export const waitedMs = () => (askedAt === null ? 0 : Date.now() - askedAt);
 
 async function keepAsking() {
   askedAt ??= Date.now();
