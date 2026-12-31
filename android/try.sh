@@ -19,6 +19,9 @@ for second in 03 10 45; do
 done
 adb shell uiautomator dump /sdcard/window.xml && adb pull -q /sdcard/window.xml out/window.xml
 adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | tee -a out/log.txt
+node android/use.mjs > out/use.txt 2>&1
+used=$?
+cat out/use.txt
 adb shell am start -a android.intent.action.VIEW -d https://ai-support-agent-web.onrender.com/dashboard/tickets
 sleep 8
 adb exec-out screencap -p > out/link.png
@@ -31,3 +34,4 @@ grep 'ResumedActivity' out/log.txt | grep -q com.android.chrome || {
   echo 'The app does not show the website.'
   exit 1
 }
+exit $used
