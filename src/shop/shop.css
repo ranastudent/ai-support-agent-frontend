@@ -1,18 +1,31 @@
 @import '../fonts.css';
+@import '../theme/theme-switch.css';
 
 /* A shop with its own look, so that the chat stands on a page that is not part of the product. */
 :root {
-  --leaf: #12382b;
-  --leaf-light: #1d4f3d;
-  --steam: #eef3e2;
+  /* By day a tea garden in the morning, by night the tea stall after dark. */
+  color-scheme: light dark;
+  --ground: light-dark(#e6f1cf, #0d2a20);
+  --ink: light-dark(#12382b, #eef3e2);
+  --tin: light-dark(#ffffff, #1a4636);
+  --steam: light-dark(#12382b, #eef3e2);
+  --on-steam: light-dark(#ffffff, #12382b);
   --amber: #f2a93b;
-  --clay: #8c2f12;
-  color: var(--steam);
-  background: var(--leaf);
+  --price: light-dark(#8c2f12, #f2a93b);
+  color: var(--ink);
+  background: var(--ground);
   font-family: 'Hind Siliguri', system-ui, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.6;
   scroll-behavior: smooth;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -50,14 +63,14 @@ ul {
 }
 
 :focus-visible {
-  outline: 3px solid var(--amber);
+  outline: 3px solid var(--price);
   outline-offset: 3px;
 }
 
 .notice {
   margin: 0;
   padding: 0.5rem 1.25rem;
-  color: var(--leaf);
+  color: #12382b;
   text-align: center;
   background: var(--amber);
 }
@@ -83,11 +96,12 @@ footer {
 }
 
 .name span {
-  color: var(--amber);
+  color: var(--price);
 }
 
 nav {
   display: flex;
+  align-items: center;
   gap: 1.5rem;
 }
 
@@ -112,7 +126,7 @@ nav a {
 }
 
 .price strong {
-  color: var(--amber);
+  color: var(--price);
   white-space: nowrap;
 }
 
@@ -127,14 +141,14 @@ nav a {
   width: clamp(9rem, 40vw, 15rem);
   height: clamp(15rem, 62vw, 25rem);
   padding: 0 0.625rem 0.875rem;
-  background: rgb(238 243 226 / 0.28);
+  background: light-dark(rgb(18 56 43 / 0.25), rgb(238 243 226 / 0.28));
 }
 
 .glass div {
   display: flex;
   flex-direction: column-reverse;
   height: 100%;
-  background: var(--leaf);
+  background: var(--ground);
 }
 
 .glass i {
@@ -197,7 +211,7 @@ nav a {
   padding: 0.5rem 1.125rem;
   font: inherit;
   font-weight: 600;
-  color: var(--leaf);
+  color: var(--on-steam);
   text-align: left;
   background: var(--steam);
   border: 0;
@@ -209,6 +223,7 @@ nav a {
 }
 
 .ask button:hover {
+  color: #12382b;
   background: var(--amber);
   transform: translateY(-2px) rotate(-1deg);
 }
@@ -216,7 +231,7 @@ nav a {
 code {
   padding: 0.1em 0.35em;
   font-size: 0.9375em;
-  background: var(--leaf-light);
+  background: var(--tin);
   border-radius: 0.25em;
 }
 
@@ -230,7 +245,7 @@ code {
 /* A tea tin: the band around it has the color of the tea. */
 .shelf li {
   padding: 1.125rem 1.25rem 0.5rem;
-  background: var(--leaf-light);
+  background: var(--tin);
   border-top: 0.75rem solid var(--tea);
   border-radius: 1rem 1rem 0.375rem 0.375rem;
 }
@@ -245,6 +260,11 @@ code {
 
 footer {
   padding-block: 2rem 7rem;
+}
+
+/* By night, a lamp hangs over the glass. */
+[data-theme='dark'] .hero {
+  background: radial-gradient(22rem 22rem at 80% 45%, rgb(242 169 59 / 0.24), transparent);
 }
 
 @media (min-width: 48rem) {

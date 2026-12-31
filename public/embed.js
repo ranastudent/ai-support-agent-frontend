@@ -7,6 +7,9 @@
  *
  * The website can open the chat with a question in the text box. The visitor still sends it:
  * document.dispatchEvent(new CustomEvent('ai-support-agent:ask', { detail: 'Do you deliver?' }))
+ *
+ * data-theme="light" or data-theme="dark" fixes the theme. A website with its own switch says so:
+ * document.dispatchEvent(new CustomEvent('ai-support-agent:theme', { detail: 'dark' }))
  */
 (() => {
   const script = document.currentScript;
@@ -18,6 +21,9 @@
     : '#c2136b';
   const address = new URL('/widget.html', script.src);
   address.searchParams.set('key', key);
+  // Without data-theme="light" or "dark", the chat follows the device of the visitor.
+  const isTheme = (theme) => theme === 'light' || theme === 'dark';
+  if (isTheme(script.dataset.theme)) address.searchParams.set('theme', script.dataset.theme);
 
   const channels = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
   const isLight = channels[0] * 0.299 + channels[1] * 0.587 + channels[2] * 0.114 > 160;
@@ -103,6 +109,12 @@
 
   document.addEventListener('ai-support-agent:ask', ({ detail }) => {
     if (typeof detail === 'string') setOpen(true, detail);
+  });
+
+  document.addEventListener('ai-support-agent:theme', ({ detail: theme }) => {
+    if (!isTheme(theme)) return;
+    address.searchParams.set('theme', theme);
+    frame?.contentWindow.postMessage({ type: 'ai-support-agent:theme', theme }, address.origin);
   });
 
   const show = () => document.body.append(host);

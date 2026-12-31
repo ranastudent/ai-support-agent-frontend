@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router';
+import { Link, Outlet, Route, Routes } from 'react-router';
 import { AccountPage } from './account/AccountPage';
 import { AuthProvider } from './auth/AuthProvider';
 import { GuestOnly, LoggedInOnly, RoleOnly } from './auth/guards';
@@ -16,6 +16,7 @@ import { ReportPage } from './reports/ReportPage';
 import { JoinPage } from './team/JoinPage';
 import { TeamPage } from './team/TeamPage';
 import { TeachPage } from './teaching/TeachPage';
+import { ThemeSwitch } from './theme/ThemeSwitch';
 import { UsagePage } from './usage/UsagePage';
 import { HomePage } from './home/HomePage';
 import { PrivacyPage } from './privacy/PrivacyPage';
@@ -27,11 +28,14 @@ export function App() {
       <div className="scallops" aria-hidden="true" />
       <Routes>
         <Route index element={<HomePage />} />
-        <Route path="privacy" element={<PrivacyPage />} />
-        <Route path="join" element={<JoinPage />} />
-        <Route element={<GuestOnly />}>
-          <Route path="signup" element={<SignupPage />} />
-          <Route path="login" element={<LoginPage />} />
+        <Route element={<PlainLayout />}>
+          <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="join" element={<JoinPage />} />
+          <Route element={<GuestOnly />}>
+            <Route path="signup" element={<SignupPage />} />
+            <Route path="login" element={<LoginPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route element={<LoggedInOnly />}>
           <Route path="dashboard" element={<DashboardLayout />}>
@@ -54,9 +58,23 @@ export function App() {
             </Route>
           </Route>
         </Route>
-        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </AuthProvider>
+  );
+}
+
+function PlainLayout() {
+  return (
+    <>
+      <header className="plain-head">
+        <Link to="/" className="brand">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          AI Support Agent
+        </Link>
+        <ThemeSwitch />
+      </header>
+      <Outlet />
+    </>
   );
 }
 

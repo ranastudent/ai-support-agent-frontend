@@ -4,6 +4,7 @@ import { useAuth } from '../auth/auth-context';
 import { ROLE_NAMES, useMay } from '../auth/rights';
 import { turnOffNotifications } from '../pwa/notifications';
 import { useOnline } from '../pwa/useOnline';
+import { ThemeSwitch } from '../theme/ThemeSwitch';
 import { Icon } from '../ui/Icon';
 
 /** What an owner reads every day. On a phone these are the tabs, and the rest is under More. */
@@ -57,6 +58,7 @@ export function DashboardLayout() {
             {user.role === 'owner' ? user.email : `${user.name}, ${ROLE_NAMES[user.role]}`}
           </span>
         </div>
+        <ThemeSwitch />
         <nav
           aria-label="Dashboard"
           onKeyDown={({ key }) => {

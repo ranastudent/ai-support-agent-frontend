@@ -5,7 +5,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
 const proxy = { '/api': 'http://localhost:4000' };
 
 export default defineConfig({
-  plugins: [react(), serviceWorker()],
+  plugins: [react(), themeFirst(), serviceWorker()],
   // The dashboard, the chat that other websites show in a frame, the order form for customers
   // of Telegram and Messenger, and the demo shop.
   build: { rolldownOptions: { input: ['index.html', 'widget.html', 'order.html', 'shop.html'] } },
@@ -13,6 +13,18 @@ export default defineConfig({
   preview: { proxy },
   test: { environment: 'jsdom', setupFiles: ['src/test-setup.ts'] },
 });
+
+/** Puts the choice of the theme into each page, so that it runs before the first paint. */
+function themeFirst(): Plugin {
+  let script = '';
+  return {
+    name: 'theme-first',
+    async buildStart() {
+      script = await this.fs.readFile('src/theme/boot.js', { encoding: 'utf8' });
+    },
+    transformIndexHtml: () => [{ tag: 'script', children: script, injectTo: 'head' }],
+  };
+}
 
 /** Gives the service worker the names of all files that the dashboard needs. */
 function serviceWorker(): Plugin {

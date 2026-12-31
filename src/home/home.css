@@ -12,19 +12,28 @@
   margin-bottom: clamp(2rem, 6vw, 4rem);
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-family: var(--display);
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
 .home h1 {
   max-width: 20ch;
-  font-size: clamp(2.5rem, 8vw, 5.25rem);
+  font-size: clamp(2.5rem, 8vw, 4.75rem);
   line-height: 1.08;
+}
+
+.head-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.hero {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+@media (min-width: 60rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
 }
 
 /* Letters of this font leave much room above and below, which a full marker would cover. */
@@ -130,7 +139,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  background: var(--text);
+  background: #0f0926;
   border: 1.5px solid var(--line);
   border-radius: 0.25rem 2.5rem 0.25rem 0.25rem;
 }

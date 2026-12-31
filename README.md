@@ -73,6 +73,7 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 - `/privacy` says in English and Bengali what is stored, and how to delete it. An owner downloads or deletes everything on the page "Your data".
 - The dashboard can be installed on a phone (`src/pwa`). The build writes `sw.js` with the names of all files that the dashboard needs, so the app opens without internet. Answers of the API are never kept on the device.
 - `/shop.html` is the page of an invented tea shop with a live chat. Its business is created by `npm run demo` in the backend repo.
+- The site, the dashboard and the chat have a light and a dark theme, each with its own design. The page follows the device until the person uses the switch (`src/theme/boot.js`). In the chat, `data-theme="light"` or `"dark"` in the script tag fixes one. A website with its own switch sends `new CustomEvent('ai-support-agent:theme', { detail: 'dark' })`.
 - The website can suggest a question: `document.dispatchEvent(new CustomEvent('ai-support-agent:ask', { detail: 'Do you deliver?' }))` opens the chat with the text in the box. The visitor decides whether to send it.
 - `/try.html` is a plain page for trying the chat before it goes on a real website.
 - The start page shows saved replies of the live agent. It does not ask the AI, so it works for every visitor. The tour (`public/tour.mp4`) is a recording of the live site.
