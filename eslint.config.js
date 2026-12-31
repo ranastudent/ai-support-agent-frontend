@@ -27,6 +27,17 @@ export default tseslint.config(
     },
   },
   {
+    files: ['android/*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        fetch: 'readonly',
+        setTimeout: 'readonly',
+        WebSocket: 'readonly',
+      },
+    },
+  },
+  {
     files: ['public/**/*.js'],
     languageOptions: {
       globals: {
