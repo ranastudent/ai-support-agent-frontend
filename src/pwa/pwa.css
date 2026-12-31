@@ -1,0 +1,44 @@
+.install {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  align-items: center;
+  max-width: 34rem;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.install img {
+  border-radius: 1rem;
+}
+
+.install p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.install button {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 40rem) {
+  .install:has(button) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .install button {
+    grid-column: auto;
+  }
+}
+
+.offline {
+  margin: 0 0 1rem;
+  padding: 0.625rem 1rem;
+  font-weight: 600;
+  color: var(--on-marker);
+  background: var(--marker);
+  border-radius: 0.75rem;
+}

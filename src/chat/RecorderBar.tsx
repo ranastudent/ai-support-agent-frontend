@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { VoiceLanguage } from '../api/client';
-import { Icon } from './Icon';
+import { Icon } from '../ui/Icon';
 import { formatSeconds, MAX_SECONDS, type Recording } from './recorder';
 
 const BARS = 28;
