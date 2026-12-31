@@ -22,7 +22,16 @@ export type SentVoice = Json<paths['/api/v1/chat/voice-messages']['post']['respo
 export type ChannelInfo = Json<paths['/api/v1/channels/telegram']['post']['responses'][201]>;
 export type FormInput =
   | { type: 'order'; body: Json<paths['/api/v1/chat/order']['post']['requestBody']> }
-  | { type: 'ticket'; body: Json<paths['/api/v1/chat/ticket']['post']['requestBody']> };
+  | { type: 'ticket'; body: Json<paths['/api/v1/chat/ticket']['post']['requestBody']> }
+  | {
+      type: 'purchase';
+      body: Json<paths['/api/v1/chat/purchase']['post']['requestBody']>;
+      /** What the chat shows, without the address. */
+      text: string;
+    };
+export type Shop = Json<paths['/api/v1/shop']['get']['responses'][200]>;
+export type ShopSettings = Json<paths['/api/v1/shop']['put']['requestBody']>;
+export type ProductInfo = Shop['products'][number];
 export type OrderInfo = Json<paths['/api/v1/orders']['get']['responses'][200]>['orders'][number];
 export type TicketList = Json<paths['/api/v1/tickets']['get']['responses'][200]>;
 export type Usage = Json<paths['/api/v1/usage']['get']['responses'][200]>;
