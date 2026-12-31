@@ -231,6 +231,17 @@
   color: var(--muted);
 }
 
+/* Small, because few customers need it. */
+.chat-delete {
+  padding: 0 1rem 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.chat-delete button {
+  min-height: 2rem;
+  padding-block: 0.125rem;
+}
+
 .composer {
   display: flex;
   align-items: flex-end;

@@ -642,3 +642,64 @@ describe('reports page', () => {
     expect(screen.queryByText('Chats to look at')).toBeNull();
   });
 });
+
+describe('the data of the business', () => {
+  it('is saved as a file', async () => {
+    api['GET /business/export'] = () => Response.json({ business: { name: 'Dhaka Tea House' } });
+    const names: string[] = [];
+    vi.stubGlobal(
+      'URL',
+      class extends URL {
+        static createObjectURL = () => 'blob:x';
+        static revokeObjectURL = () => undefined;
+      },
+    );
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+    await open('/dashboard/account');
+    await press('Download my data');
+    expect(names).toEqual([expect.stringMatching(/^Dhaka-Tea-House-\d{4}-\d\d-\d\d\.json$/)]);
+    click.mockRestore();
+  });
+
+  it('is deleted only after the name is typed, and the owner is logged out', async () => {
+    api['DELETE /business'] = () => new Response(null, { status: 204 });
+    api['POST /auth/logout'] = () => new Response(null, { status: 204 });
+    await open('/dashboard/account');
+    await press('Delete everything');
+    expect(calls.map(({ call }) => call)).not.toContain('DELETE /business');
+    fireEvent.change(screen.getByLabelText('Type "Dhaka Tea House" to confirm'), {
+      target: { value: 'Dhaka Tea House' },
+    });
+    await press('Delete everything');
+    expect(calls).toContainEqual({
+      call: 'DELETE /business',
+      body: { businessName: 'Dhaka Tea House' },
+    });
+    expect(screen.getByText(/everything that belonged to it is deleted/)).toBeVisible();
+    expect(localStorage.getItem('logged-in')).toBeNull();
+  });
+
+  it('loses one conversation after a second question', async () => {
+    api['DELETE /conversations/c1'] = () => new Response(null, { status: 204 });
+    await open('/dashboard/conversations/c1');
+    await press('Delete this conversation');
+    await press('Keep it');
+    await press('Delete this conversation');
+    expect(calls.map(({ call }) => call)).not.toContain('DELETE /conversations/c1');
+    await press('Delete');
+    expect(calls.map(({ call }) => call)).toContain('DELETE /conversations/c1');
+    expect(screen.queryByText('I am not sure.')).toBeNull();
+  });
+});
+
+it('has a privacy policy in both languages', async () => {
+  localStorage.clear();
+  await open('/privacy#delete');
+  expect(screen.getByRole('heading', { name: 'How to delete your data' })).toBeVisible();
+  await press('বাংলা');
+  expect(screen.getByRole('heading', { name: 'কীভাবে আপনার তথ্য মুছবেন' })).toBeVisible();
+});

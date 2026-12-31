@@ -1,0 +1,24 @@
+.policy section {
+  max-width: 42rem;
+  margin-top: 2rem;
+  padding-left: 1.25rem;
+  border-left: 4px solid var(--line);
+}
+
+.policy section p {
+  margin: 0.5rem 0;
+}
+
+.policy ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.policy li {
+  margin: 0.375rem 0;
+}
+
+/* The part that most people look for. */
+.policy #delete {
+  border-left-color: var(--accent);
+}
