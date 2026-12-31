@@ -24,6 +24,8 @@ export type ShownMessage = Omit<ChatMessage, 'createdAt'> & {
   problem?: string;
   /** A recording of this visit. An earlier one is loaded from the API. */
   sound?: Blob;
+  /** A picture of this visit. An earlier one is loaded from the API. */
+  photo?: Blob;
   language?: VoiceLanguage;
 };
 
@@ -94,6 +96,7 @@ const fromCustomer = (text: string): ShownMessage => ({
   form: null,
   sources: [],
   voice: false,
+  picture: false,
 });
 
 export function useChat(key: string) {
@@ -257,6 +260,23 @@ export function useChat(key: string) {
         return [{ ...question, sound }, ...readAnswer(sent)];
       });
     },
+    /** The server adds what the picture shows to the text. */
+    sendPicture: (photo: Blob, caption: string, failedId?: string) => {
+      const asked = { ...fromCustomer(caption), picture: true, photo };
+      return deliver(asked, failedId, async (accessToken) => {
+        const { question, ...sent } = await callApi<SentVoice>('/chat/pictures', {
+          method: 'POST',
+          body: photo,
+          caption,
+          accessToken,
+        });
+        return [{ ...question, photo }, ...readAnswer(sent)];
+      });
+    },
+    loadPicture: (id: string): Promise<Blob> =>
+      callApi<Blob>(`/chat/messages/${id}/picture`, {
+        accessToken: state.phase === 'open' ? state.token : undefined,
+      }),
     /** The words of a recording, for the text box. */
     transcribe: async (sound: Blob, language: VoiceLanguage): Promise<string> => {
       if (state.phase !== 'open') return '';

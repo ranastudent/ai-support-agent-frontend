@@ -296,6 +296,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/conversations/{id}/messages/{messageId}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A picture that a customer sent. It is deleted after 30 days. */
+        get: operations["getPicture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -704,6 +721,40 @@ export interface paths {
         put?: never;
         /** Send a recording as a message and wait for the answer */
         post: operations["sendVoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/pictures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a picture as a message and wait for the answer */
+        post: operations["sendPicture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/messages/{id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A picture of this chat. It is deleted after 30 days. */
+        get: operations["getOwnPicture"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2037,6 +2088,8 @@ export interface operations {
                             }[];
                             /** @description The customer spoke this message, and the recording can be played */
                             voice: boolean;
+                            /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                            picture: boolean;
                             /** Format: date-time */
                             createdAt: string;
                             handoverReason: ("not_in_documents" | "asked_for_human" | "not_supported" | "ai_unavailable" | "daily_limit") | null;
@@ -2215,6 +2268,8 @@ export interface operations {
                         }[];
                         /** @description The customer spoke this message, and the recording can be played */
                         voice: boolean;
+                        /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                        picture: boolean;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -2346,6 +2401,63 @@ export interface operations {
                 };
             };
             /** @description `voice_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The picture */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `picture_not_found` */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -4382,6 +4494,8 @@ export interface operations {
                             }[];
                             /** @description The customer spoke this message, and the recording can be played */
                             voice: boolean;
+                            /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                            picture: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         }[];
@@ -4456,6 +4570,8 @@ export interface operations {
                             }[];
                             /** @description The customer spoke this message, and the recording can be played */
                             voice: boolean;
+                            /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                            picture: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4810,10 +4926,12 @@ export interface operations {
                             }[];
                             /** @description The customer spoke this message, and the recording can be played */
                             voice: boolean;
+                            /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                            picture: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
-                        /** @description What the customer said, as text */
+                        /** @description What the customer said or showed, as text */
                         question: {
                             /** Format: uuid */
                             id: string;
@@ -4838,6 +4956,8 @@ export interface operations {
                             }[];
                             /** @description The customer spoke this message, and the recording can be played */
                             voice: boolean;
+                            /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                            picture: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -4965,6 +5085,271 @@ export interface operations {
             };
         };
     };
+    sendPicture: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What the customer wrote with it, encoded like a part of an address */
+                "X-Caption"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description The message with what the picture shows, and the answer */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "open" | "needs_human" | "closed";
+                        /** @description Null when a person will answer */
+                        message: {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * @description `team` is a person of the business
+                             * @enum {string}
+                             */
+                            role: "customer" | "agent" | "team";
+                            text: string;
+                            outcome: ("answered" | "conversation" | "handover") | null;
+                            /** @description A form to show below the message */
+                            form: {
+                                /** @enum {string} */
+                                type: "order" | "ticket" | "purchase";
+                                /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
+                                value: string | null;
+                            } | null;
+                            sources: {
+                                document: string;
+                                page: number | null;
+                                quote: string;
+                            }[];
+                            /** @description The customer spoke this message, and the recording can be played */
+                            voice: boolean;
+                            /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                            picture: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        } | null;
+                        /** @description What the customer said or showed, as text */
+                        question: {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * @description `team` is a person of the business
+                             * @enum {string}
+                             */
+                            role: "customer" | "agent" | "team";
+                            text: string;
+                            outcome: ("answered" | "conversation" | "handover") | null;
+                            /** @description A form to show below the message */
+                            form: {
+                                /** @enum {string} */
+                                type: "order" | "ticket" | "purchase";
+                                /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
+                                value: string | null;
+                            } | null;
+                            sources: {
+                                document: string;
+                                page: number | null;
+                                quote: string;
+                            }[];
+                            /** @description The customer spoke this message, and the recording can be played */
+                            voice: boolean;
+                            /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                            picture: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+            /** @description `chat_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `still_answering` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `picture_too_large`: 1.5 MB at most */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `picture_wrong_type`: JPEG, PNG or WebP */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `picture_unclear` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many messages or pictures */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `picture_unavailable` or `chat_unavailable` */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getOwnPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The picture */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description `chat_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `picture_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
     getOwnVoice: {
         parameters: {
             query?: never;
@@ -5071,6 +5456,8 @@ export interface operations {
                             }[];
                             /** @description The customer spoke this message, and the recording can be played */
                             voice: boolean;
+                            /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                            picture: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -5367,6 +5754,8 @@ export interface operations {
                             }[];
                             /** @description The customer spoke this message, and the recording can be played */
                             voice: boolean;
+                            /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                            picture: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -5493,6 +5882,8 @@ export interface operations {
                             }[];
                             /** @description The customer spoke this message, and the recording can be played */
                             voice: boolean;
+                            /** @description The customer sent a picture. The text ends with what it shows, in brackets. */
+                            picture: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
