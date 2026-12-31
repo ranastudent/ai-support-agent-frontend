@@ -44,9 +44,9 @@ describe('StatusPanel', () => {
     fetchMock.mockResolvedValueOnce(Response.json(healthy));
     render(<StatusPanel />);
     await wait(SLOW_AFTER_MS);
-    expect(screen.getByRole('status')).toHaveTextContent(/^36.*waking up/);
+    expect(screen.getByRole('status')).toHaveTextContent(/^4sec.*waking up/);
     await act(() => vi.advanceTimersByTimeAsync(3_000));
-    expect(screen.getByRole('status')).toHaveTextContent(/^33/);
+    expect(screen.getByRole('status')).toHaveTextContent(/^7sec/);
     await wait(RETRY_EVERY_MS);
     expect(screen.getByRole('status')).toHaveTextContent('Everything is working');
   });
