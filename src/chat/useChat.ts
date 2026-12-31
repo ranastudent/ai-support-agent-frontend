@@ -13,6 +13,11 @@ import {
   type VoiceLanguage,
 } from '../api/client';
 import { wakeServer } from '../api/wake';
+import { usePolling } from '../ui/usePolling';
+
+/** A person can write at any time, but usually after the agent called one. */
+const NEWS_EVERY_MS = 15_000;
+const NEWS_EVERY_MS_WHILE_WAITING = 5_000;
 
 export type ShownMessage = Omit<ChatMessage, 'createdAt'> & {
   problem?: string;
@@ -52,6 +57,8 @@ function readWebsite(): string | undefined {
   return URL.parse(document.referrer)?.origin;
 }
 
+const EMPTY: Chat = { status: 'open', agentPaused: false, messages: [] };
+
 async function openChat(key: string) {
   await wakeServer();
   const look = await callApi<StartedChat>('/chat', {
@@ -65,14 +72,14 @@ async function openChat(key: string) {
   const earlier = readToken(key);
   if (earlier) {
     try {
-      const { messages } = await callApi<Chat>('/chat/messages', { accessToken: earlier });
-      return { look, token: earlier, messages };
+      const chat = await callApi<Chat>('/chat/messages', { accessToken: earlier });
+      return { look, token: earlier, ...chat };
     } catch (error) {
       if (!isOver(error)) throw error;
     }
   }
   saveToken(key, look.token);
-  return { look, token: look.token, messages: [] };
+  return { look, token: look.token, ...EMPTY };
 }
 
 const isOver = (error: unknown) => error instanceof ApiError && error.status === 401;
@@ -93,15 +100,18 @@ export function useChat(key: string) {
   const [messages, setMessages] = useState<ShownMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState(0);
+  /** Who answers the next message. */
+  const [{ status, agentPaused }, setMode] = useState<Pick<Chat, 'status' | 'agentPaused'>>(EMPTY);
   /** An answer for a chat that was left must not appear in the new one. */
   const current = useRef(0);
 
   useEffect(() => {
     const mine = ++current.current;
     openChat(key).then(
-      ({ look, token, messages: earlier }) => {
+      ({ look, token, messages: earlier, ...mode }) => {
         if (mine !== current.current) return;
         setMessages(earlier);
+        setMode(mode);
         setState({ phase: 'open', token, look });
       },
       (error: unknown) => {
@@ -113,9 +123,39 @@ export function useChat(key: string) {
     };
   }, [key, round]);
 
+  /** Everything else that the server says is an answer to what this page sent. */
+  async function lookForTeam() {
+    if (state.phase !== 'open') return;
+    const mine = current.current;
+    const { messages: all, ...mode } = await callApi<Chat>('/chat/messages', {
+      accessToken: state.token,
+    });
+    if (mine !== current.current) return;
+    setMode(mode);
+    setMessages((shown) => {
+      const news = all.filter(
+        ({ id, role }) => role === 'team' && !shown.some((message) => message.id === id),
+      );
+      return news.length > 0 ? [...shown, ...news] : shown;
+    });
+  }
+  const waiting = agentPaused || status === 'needs_human';
+  usePolling(
+    lookForTeam,
+    messages.length === 0 ? null : waiting ? NEWS_EVERY_MS_WHILE_WAITING : NEWS_EVERY_MS,
+    messages.length,
+  );
+
+  /** Without an answer, a person has taken over. */
+  function readAnswer({ status, message }: SentMessage): ShownMessage[] {
+    setMode({ status, agentPaused: message === null });
+    return message ? [message] : [];
+  }
+
   function open() {
     setState({ phase: 'opening' });
     setMessages([]);
+    setMode(EMPTY);
     setBusy(false);
     setRound((value) => value + 1);
   }
@@ -149,6 +189,8 @@ export function useChat(key: string) {
   return {
     state,
     messages,
+    /** A person answers in place of the agent. */
+    withPerson: agentPaused,
     busy,
     tryAgain: open,
     startNew: () => {
@@ -159,25 +201,26 @@ export function useChat(key: string) {
     submitForm: async ({ type, body }: FormInput) => {
       if (state.phase !== 'open') return;
       const mine = current.current;
-      const { message } = await callApi<SentMessage>(`/chat/${type}`, {
+      const sent = await callApi<SentMessage>(`/chat/${type}`, {
         method: 'POST',
         body,
         accessToken: state.token,
       });
       if (mine !== current.current) return;
       const text = type === 'order' ? body.orderNumber : body.message;
-      setMessages((shown) => [...shown, fromCustomer(text), message]);
+      const answer = readAnswer(sent);
+      setMessages((shown) => [...shown, fromCustomer(text), ...answer]);
     },
     /** `failedId` is the message that is sent again. */
     send: (text: string, failedId?: string) => {
       const question = fromCustomer(text);
       return deliver(question, failedId, async (accessToken) => {
-        const { message } = await callApi<SentMessage>('/chat/messages', {
+        const sent = await callApi<SentMessage>('/chat/messages', {
           method: 'POST',
           body: { text },
           accessToken,
         });
-        return [question, message];
+        return [question, ...readAnswer(sent)];
       });
     },
     /** The text of a recording is known only after the AI has listened to it. */
@@ -185,12 +228,12 @@ export function useChat(key: string) {
       const asked = { ...fromCustomer(''), voice: true, sound, language };
       return deliver(asked, failedId, async (accessToken) => {
         const path = `/chat/voice-messages${language ? `?language=${language}` : ''}`;
-        const { question, message } = await callApi<SentVoice>(path, {
+        const { question, ...sent } = await callApi<SentVoice>(path, {
           method: 'POST',
           body: sound,
           accessToken,
         });
-        return [{ ...question, sound }, message];
+        return [{ ...question, sound }, ...readAnswer(sent)];
       });
     },
     /** The words of a recording, for the text box. */

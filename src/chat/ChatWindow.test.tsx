@@ -85,6 +85,43 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('a person from the team', () => {
+  it('appears in the chat, and no answer of the agent is expected then', async () => {
+    await open();
+    await write('Do you sell bikes?');
+    const team = message({ role: 'team', text: 'Yes, from May.', outcome: null, sources: [] });
+    const chat = { status: 'open', agentPaused: true, messages: [message(), team] };
+    api['GET /chat/messages'] = () => Response.json(chat);
+    await wait(15_000);
+    expect(screen.getByText('Yes, from May.')).toBeVisible();
+    // Only what the page does not know yet is added.
+    expect(screen.getAllByText('It costs 30 taka.')).toHaveLength(1);
+    expect(screen.getByText(/A person from the team reads this chat/)).toBeVisible();
+
+    api['POST /chat/messages'] = () => Response.json({ status: 'needs_human', message: null });
+    await write('Great');
+    expect(screen.getByText('Great')).toBeVisible();
+    await wait(5_000);
+    expect(screen.getAllByText('Yes, from May.')).toHaveLength(1);
+  });
+
+  it('is not looked for before the first message, or in a chat that was forgotten', async () => {
+    const looks = () => calls.filter(({ call }) => call === 'GET /chat/messages').length;
+    await open();
+    await wait(60_000);
+    expect(looks()).toBe(0);
+    await write('Hello');
+    await wait(40 * 60_000);
+    const before = looks();
+    expect(before).toBeGreaterThan(100);
+    await wait(60_000);
+    expect(looks()).toBe(before);
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    await wait();
+    expect(looks()).toBe(before + 1);
+  });
+});
+
 describe('opening', () => {
   it('shows the look of the business and tells the API where it is', async () => {
     await open();
