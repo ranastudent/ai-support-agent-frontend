@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.use_as_origin"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.ranastudent.aisupportagent",
+      "sha256_cert_fingerprints": [
+        "7D:F2:D1:C6:2A:9D:91:6A:DE:90:AB:84:B7:5C:2B:5F:07:7C:C9:1D:02:BF:FA:B9:98:FC:60:F1:DF:D3:56:63"
+      ]
+    }
+  }
+]
