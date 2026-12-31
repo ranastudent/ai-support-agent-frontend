@@ -438,3 +438,87 @@
     transform: scaleY(0.25);
   }
 }
+
+.rating {
+  align-self: center;
+  width: min(100%, 20rem);
+  padding: 0.5rem 0.75rem;
+  text-align: center;
+  animation: pop 0.3s ease-out backwards;
+}
+
+.rating fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rating legend {
+  margin: 0 auto;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.rating-stars {
+  display: flex;
+  justify-content: center;
+}
+
+.rating-stars label {
+  position: relative;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.rating-stars label:has(:focus-visible) {
+  outline: 3px solid var(--good);
+}
+
+.rating-stars path {
+  fill: transparent;
+  stroke: var(--muted);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+
+/* The star that is pointed at, and all stars before it. */
+.rating-stars label:has(~ label:hover) path,
+.rating-stars label:hover path,
+.rating-stars label[data-on='true'] path {
+  fill: var(--marker);
+}
+
+.rating-stars label[data-on='true'] svg {
+  animation: star 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+}
+
+@keyframes star {
+  from {
+    transform: scale(0.5) rotate(-30deg);
+  }
+}
+
+.rating form {
+  display: grid;
+  gap: 0.375rem;
+  text-align: start;
+}
+
+.rating textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--page);
+  border: 1.5px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.rating p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
