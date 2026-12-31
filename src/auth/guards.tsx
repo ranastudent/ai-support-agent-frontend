@@ -7,7 +7,7 @@ import { useAuth } from './auth-context';
 export function LoggedInOnly() {
   const { state } = useAuth();
   if (state.phase === 'loggedIn') return <Outlet />;
-  if (state.phase === 'guest') return <Navigate to="/login" replace />;
+  if (state.phase === 'guest') return <Navigate to={state.deleted ? '/' : '/login'} replace />;
   return <Restoring />;
 }
 

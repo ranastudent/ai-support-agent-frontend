@@ -211,6 +211,13 @@ export function useChat(key: string) {
       });
     },
     tryAgain: open,
+    /** Deletes the messages on the server too. */
+    forget: async () => {
+      if (state.phase !== 'open') return;
+      await callApi('/chat/messages', { method: 'DELETE', accessToken: state.token });
+      saveToken(key, null);
+      open();
+    },
     startNew: () => {
       saveToken(key, null);
       open();

@@ -39,6 +39,7 @@ export type ConversationList = Json<paths['/api/v1/conversations']['get']['respo
 export type ConversationDetail = Json<paths['/api/v1/conversations/{id}']['get']['responses'][200]>;
 export type SignupInput = Json<paths['/api/v1/auth/signup']['post']['requestBody']>;
 export type GoogleLoginInput = Json<paths['/api/v1/auth/google']['post']['requestBody']>;
+export type DeleteBusinessInput = Json<paths['/api/v1/business']['delete']['requestBody']>;
 export type LoginInput = Json<paths['/api/v1/auth/login']['post']['requestBody']>;
 
 type ErrorBody = Json<paths['/api/v1/auth/signup']['post']['responses'][400]>;
