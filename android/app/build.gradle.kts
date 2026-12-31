@@ -7,7 +7,7 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "io.github.ranastudent.aisupportagent"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         // Android installs an update only when this number is higher.
         versionCode = 1
