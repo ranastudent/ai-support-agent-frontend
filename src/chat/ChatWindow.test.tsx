@@ -321,19 +321,20 @@ describe('voice', () => {
     act(() => say('চায়ের দাম'));
     expect(input()).toHaveValue('হ্যালো, চায়ের দাম');
     expect(input()).toHaveAttribute('readonly');
+    // The recording cannot be read, so the live words stay.
     words = 'চায়ের দাম কত?';
+    api['POST /chat/transcript?language=en'] = refusal(503, 'Voice does not work at the moment.');
     await press('Done');
     expect(input()).toHaveValue('হ্যালো, চায়ের দাম কত?');
     expect(input()).toHaveFocus();
-    expect(calls.some(({ call }) => call.includes('voice') || call.includes('transcript'))).toBe(
-      false,
-    );
+    expect(screen.queryByText('Voice does not work at the moment.')).toBeNull();
     expect(sent()).toEqual([]);
   });
 
   it.each([
     ['the live words are missing', null],
     ['Bengali comes in Latin letters', 'chayer dam koto'],
+    ['the live words miss the last word', 'চায়ের দাম'],
   ])('uses the recording when %s', async (_name, heard) => {
     localStorage.setItem('chat-voice-language', 'bn');
     words = heard;

@@ -23,6 +23,11 @@ function readLanguage(): VoiceLanguage {
   return timeZone === 'Asia/Dhaka' || navigator.language.startsWith('bn') ? 'bn' : 'en';
 }
 
+/** How long the customer waits for the second reading when the live words are there. */
+const CHECK_MS = 3_000;
+
+const wait = (ms: number) => new Promise<null>((resolve) => setTimeout(resolve, ms, null));
+
 const hasBengali = (text: string) => /\p{Script=Bengali}/u.test(text);
 
 /** The microphone of the chat: words appear while the customer speaks. */
@@ -77,7 +82,10 @@ export function useVoice({ openLive, transcribe, onText }: Options) {
     }
   }
 
-  /** The recording is used when the live words are missing, or are Bengali in Latin letters. */
+  /**
+   * The live words sometimes miss the last word, so the whole recording is read once more. The live
+   * words stay when that fails or takes long.
+   */
   async function finish() {
     if (!active.current || phase !== 'speaking') return;
     const mine = round.current;
@@ -88,12 +96,12 @@ export function useVoice({ openLive, transcribe, onText }: Options) {
     if (mine !== round.current) return;
     let text = heard;
     let trouble: string | null = null;
-    if (!heard || (language === 'bn' && !hasBengali(heard))) {
-      try {
-        text = await transcribe(sound, language);
-      } catch (error) {
-        if (!heard) trouble = errorMessage(error);
-      }
+    try {
+      const whole = transcribe(sound, language);
+      const usable = heard && (language !== 'bn' || hasBengali(heard));
+      text = (await (usable ? Promise.race([whole, wait(CHECK_MS)]) : whole)) || heard;
+    } catch (error) {
+      if (!heard) trouble = errorMessage(error);
     }
     if (mine !== round.current) return;
     cancel();
