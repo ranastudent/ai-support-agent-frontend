@@ -59,3 +59,31 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(caches.match(pathname).then((kept) => kept ?? fetch(request)));
   }
 });
+
+self.addEventListener('push', (event) => {
+  const { title, body, path, tag } = event.data.json();
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      // A second message of the same customer makes a sound too.
+      renotify: true,
+      icon: '/icons/app-192.png',
+      badge: '/icons/badge-96.png',
+      data: { path },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const { href } = new URL(event.notification.data.path, self.location.origin);
+  const open = async () => {
+    const windows = await self.clients.matchAll({ type: 'window' });
+    const dashboard = windows.find(({ url }) => new URL(url).pathname.startsWith('/dashboard'));
+    if (!dashboard) return self.clients.openWindow(href);
+    await dashboard.focus();
+    return dashboard.navigate(href);
+  };
+  event.waitUntil(open());
+});
