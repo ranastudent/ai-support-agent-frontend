@@ -1,13 +1,15 @@
+import type { ReactNode } from 'react';
+import { Waking } from '../ui/Waking';
 import { useStatus, type StatusState } from './useStatus';
 
 const SERVICE_LABELS = { ok: 'Working', down: 'Not reachable', disabled: 'Not in use yet' };
 
-function message(state: StatusState): string {
+function message(state: StatusState): ReactNode {
   switch (state.phase) {
     case 'checking':
       return 'Checking the server…';
     case 'waking':
-      return 'The server is waking up. This can take about a minute.';
+      return <Waking />;
     case 'unreachable':
       return 'The server did not answer. Please try again.';
     case 'done':

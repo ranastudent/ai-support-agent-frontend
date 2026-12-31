@@ -58,6 +58,14 @@
         <path d="M9 11h14M9 16h8"/>
       </svg>
     </button>`;
+  // The free server sleeps. Asking it now means that it is often awake when the chat is opened.
+  const askedAt = Date.now();
+  let awake = false;
+  fetch(new URL('/api/v1/wake', script.src), { mode: 'no-cors', cache: 'no-store' }).then(
+    () => (awake = true),
+    () => undefined,
+  );
+
   const button = root.querySelector('button');
   let frame = null;
 
@@ -67,6 +75,8 @@
     }
     if (open && !frame) {
       if (question) address.searchParams.set('ask', question);
+      // The countdown in the chat goes on from here.
+      if (!awake) address.searchParams.set('waking', String(Date.now() - askedAt));
       frame = document.createElement('iframe');
       frame.title = 'Chat';
       // The chat needs the address of this website to check that it may be shown here.

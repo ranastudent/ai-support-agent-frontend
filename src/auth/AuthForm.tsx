@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'r
 import { ApiError, errorMessage } from '../api/client';
 import { wakeServer } from '../api/wake';
 import { useIsSlow } from '../ui/useIsSlow';
+import { Waking } from '../ui/Waking';
 
 type Props = {
   submitLabel: string;
@@ -60,7 +61,7 @@ export function AuthForm({ submitLabel, busyLabel, onSubmit, children }: Props) 
         {busy ? busyLabel : submitLabel}
       </button>
       <p role="status" className="hint">
-        {slow && 'The server is waking up. This can take about a minute.'}
+        {slow && <Waking />}
       </p>
     </form>
   );

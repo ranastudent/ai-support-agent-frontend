@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { errorMessage } from '../api/client';
 import { useIsSlow } from '../ui/useIsSlow';
+import { Waking } from '../ui/Waking';
 import { Bubble, Typing } from './Bubble';
 import { ChatForm } from './ChatForm';
 import './chat.css';
 import { Icon } from './Icon';
 import { chatColors } from './look';
-import { canRecord, startRecording, type Recording } from './recorder';
+import { joinWords } from './live';
+import { canRecord } from './recorder';
 import { RecorderBar } from './RecorderBar';
 import { useChat } from './useChat';
+import { useVoice } from './useVoice';
 import { VoicePlayer } from './VoicePlayer';
 
 const MAX_LENGTH = 1000;
@@ -25,10 +27,15 @@ type Props = {
 export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
   const chat = useChat(widgetKey);
   const { state, messages, busy, tryAgain, startNew, send, sendVoice, submitForm } = chat;
-  const [recording, setRecording] = useState<Recording | null>(null);
-  const [voiceState, setVoiceState] = useState<'idle' | 'starting' | 'writing'>('idle');
-  const [voiceProblem, setVoiceProblem] = useState<string | null>(null);
   const [text, setText] = useState(question.slice(0, MAX_LENGTH));
+  const voice = useVoice({
+    openLive: chat.openLive,
+    transcribe: chat.transcribe,
+    // The words are added to what is already in the text box. The customer still sends them.
+    onText: (words) => setText((typed) => joinWords(typed, words).slice(0, MAX_LENGTH)),
+  });
+  const { phase, cancel: cancelVoice } = voice;
+  const speaking = phase === 'speaking' || phase === 'writing';
   const list = useRef<HTMLUListElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const slow = useIsSlow(state.phase === 'opening');
@@ -56,7 +63,7 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
       data,
     }: MessageEvent<{ type?: unknown; question?: unknown } | null>) => {
       if (source !== window.parent) return;
-      if (data?.type === 'ai-support-agent:hidden') setRecording(null);
+      if (data?.type === 'ai-support-agent:hidden') cancelVoice();
       if (data?.type !== 'ai-support-agent:ask') return;
       if (typeof data.question !== 'string') return;
       setText(data.question.slice(0, MAX_LENGTH));
@@ -64,48 +71,23 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
     };
     window.addEventListener('message', suggest);
     return () => window.removeEventListener('message', suggest);
-  }, []);
-
-  // The microphone must not stay on when the chat is gone.
-  useEffect(() => () => recording?.cancel(), [recording]);
+  }, [cancelVoice]);
 
   // Once the words are there, the customer checks them.
   const wasWriting = useRef(false);
   useEffect(() => {
-    if (wasWriting.current && voiceState === 'idle') input.current?.focus();
-    wasWriting.current = voiceState === 'writing';
-  }, [voiceState]);
+    if (wasWriting.current && phase === 'idle') input.current?.focus();
+    wasWriting.current = phase === 'writing';
+  }, [phase]);
 
-  async function record() {
-    if (voiceState !== 'idle') return;
-    setVoiceProblem(null);
-    setVoiceState('starting');
-    try {
-      setRecording(await startRecording());
-    } catch (error) {
-      setVoiceProblem(error instanceof Error ? error.message : errorMessage(error));
-    } finally {
-      setVoiceState('idle');
-    }
-  }
-
-  /** The words are added to what is already in the text box. The customer still sends them. */
-  async function writeDown(sound: Blob) {
-    setRecording(null);
-    setVoiceState('writing');
-    try {
-      const words = await chat.transcribe(sound);
-      setText((typed) => [typed.trim(), words].filter(Boolean).join(' ').slice(0, MAX_LENGTH));
-    } catch (error) {
-      setVoiceProblem(errorMessage(error));
-    } finally {
-      setVoiceState('idle');
-    }
-  }
+  // The newest words must be in view while the customer speaks.
+  useEffect(() => {
+    if (input.current && voice.words) input.current.scrollTop = input.current.scrollHeight;
+  }, [voice.words]);
 
   function submit() {
     const message = text.trim();
-    if (!message || busy) return;
+    if (!message || busy || speaking) return;
     setText('');
     void send(message);
   }
@@ -131,7 +113,7 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
             aria-label="Start a new chat"
             title="New chat"
             onClick={() => {
-              setRecording(null);
+              cancelVoice();
               startNew();
             }}
           >
@@ -146,9 +128,7 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
       </header>
       <ul className="messages" ref={list} role="log" aria-label="Messages">
         {state.phase === 'opening' && (
-          <li role="status">
-            {slow ? 'The assistant is waking up. This can take about a minute.' : 'Opening…'}
-          </li>
+          <li role="status">{slow ? <Waking what="The assistant" /> : 'Opening…'}</li>
         )}
         {state.phase === 'failed' && (
           <li>
@@ -186,7 +166,7 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
                   type="button"
                   onClick={() =>
                     void (message.sound
-                      ? sendVoice(message.sound, message.id)
+                      ? sendVoice(message.sound, message.language, message.id)
                       : send(message.text, message.id))
                   }
                 >
@@ -203,62 +183,65 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
       </ul>
       {look && (
         <>
-          {voiceProblem && (
+          {voice.problem && (
             <p className="problem voice-problem" role="alert">
-              {voiceProblem}
+              {voice.problem}
             </p>
           )}
-          {recording ? (
-            <RecorderBar
-              recording={recording}
-              busy={busy}
-              onWrite={(sound) => void writeDown(sound)}
-              onSend={(sound) => {
-                setRecording(null);
-                void sendVoice(sound);
-              }}
-              onCancel={() => setRecording(null)}
+          <form
+            className="composer"
+            data-speaking={speaking}
+            onSubmit={(event) => {
+              event.preventDefault();
+              submit();
+            }}
+          >
+            <textarea
+              ref={input}
+              rows={1}
+              aria-label="Your message"
+              placeholder={speaking ? 'Speak. Your words appear here.' : 'Write a message'}
+              maxLength={MAX_LENGTH}
+              readOnly={speaking}
+              value={speaking ? joinWords(text, voice.words) : text}
+              onChange={(event) => setText(event.target.value)}
+              onKeyDown={onKeyDown}
             />
-          ) : (
-            <form
-              className="composer"
-              onSubmit={(event) => {
-                event.preventDefault();
-                submit();
-              }}
-            >
-              <textarea
-                ref={input}
-                rows={1}
-                aria-label="Your message"
-                placeholder={
-                  voiceState === 'writing' ? 'Writing down your words…' : 'Write a message'
-                }
-                maxLength={MAX_LENGTH}
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                onKeyDown={onKeyDown}
-              />
-              {canRecord() && (
-                <button
-                  type="button"
-                  className="mic"
-                  aria-label="Speak instead of typing"
-                  title="Speak"
-                  data-state={voiceState}
-                  aria-disabled={voiceState !== 'idle'}
-                  onClick={() => void record()}
-                >
-                  <Icon path="M10 2.5a2.5 2.5 0 0 0-2.5 2.5v4.5a2.5 2.5 0 0 0 5 0V5A2.5 2.5 0 0 0 10 2.5ZM4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" />
-                </button>
-              )}
+            {!speaking && canRecord() && (
+              <button
+                type="button"
+                className="mic"
+                aria-label="Speak instead of typing"
+                title="Speak"
+                aria-disabled={phase === 'starting'}
+                onClick={() => phase === 'idle' && void voice.start()}
+              >
+                <Icon path="M10 2.5a2.5 2.5 0 0 0-2.5 2.5v4.5a2.5 2.5 0 0 0 5 0V5A2.5 2.5 0 0 0 10 2.5ZM4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" />
+              </button>
+            )}
+            {!speaking && (
               <button type="submit" aria-disabled={busy}>
                 Send
               </button>
-            </form>
+            )}
+          </form>
+          {speaking && voice.recording && (
+            <RecorderBar
+              recording={voice.recording}
+              language={voice.language}
+              onLanguage={voice.choose}
+              writing={phase === 'writing'}
+              busy={busy}
+              onDone={() => void voice.finish()}
+              onSend={() => {
+                const { language } = voice;
+                void voice.takeSound().then((sound) => sound && sendVoice(sound, language));
+              }}
+              onCancel={cancelVoice}
+            />
           )}
           <p className="chat-note">
-            {recording
+            {speaking
               ? 'Google turns your voice into text, so say nothing private. A voice message is deleted after 30 days.'
               : 'An AI answers and can be wrong. Google processes the messages, so share nothing private.'}
           </p>
