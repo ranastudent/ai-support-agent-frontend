@@ -1,7 +1,7 @@
 import { Link, Route, Routes } from 'react-router';
 import { AccountPage } from './account/AccountPage';
 import { AuthProvider } from './auth/AuthProvider';
-import { GuestOnly, LoggedInOnly } from './auth/guards';
+import { GuestOnly, LoggedInOnly, RoleOnly } from './auth/guards';
 import { LoginPage } from './auth/LoginPage';
 import { SignupPage } from './auth/SignupPage';
 import { ChannelsPage } from './channels/ChannelsPage';
@@ -13,6 +13,8 @@ import { OrdersPage } from './orders/OrdersPage';
 import { ProductsPage } from './shop-settings/ProductsPage';
 import { TicketsPage } from './tickets/TicketsPage';
 import { ReportPage } from './reports/ReportPage';
+import { JoinPage } from './team/JoinPage';
+import { TeamPage } from './team/TeamPage';
 import { TeachPage } from './teaching/TeachPage';
 import { UsagePage } from './usage/UsagePage';
 import { HomePage } from './home/HomePage';
@@ -26,6 +28,7 @@ export function App() {
       <Routes>
         <Route index element={<HomePage />} />
         <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="join" element={<JoinPage />} />
         <Route element={<GuestOnly />}>
           <Route path="signup" element={<SignupPage />} />
           <Route path="login" element={<LoginPage />} />
@@ -33,17 +36,22 @@ export function App() {
         <Route element={<LoggedInOnly />}>
           <Route path="dashboard" element={<DashboardLayout />}>
             <Route index element={<OverviewPage />} />
-            <Route path="documents" element={<DocumentsPage />} />
-            <Route path="widget" element={<WidgetPage />} />
-            <Route path="channels" element={<ChannelsPage />} />
             <Route path="conversations/:id?" element={<ConversationsPage />} />
             <Route path="tickets" element={<TicketsPage />} />
-            <Route path="teach" element={<TeachPage />} />
-            <Route path="products" element={<ProductsPage />} />
             <Route path="orders" element={<OrdersPage />} />
-            <Route path="reports" element={<ReportPage />} />
-            <Route path="usage" element={<UsagePage />} />
-            <Route path="account" element={<AccountPage />} />
+            <Route element={<RoleOnly role="manager" />}>
+              <Route path="documents" element={<DocumentsPage />} />
+              <Route path="widget" element={<WidgetPage />} />
+              <Route path="teach" element={<TeachPage />} />
+              <Route path="products" element={<ProductsPage />} />
+              <Route path="reports" element={<ReportPage />} />
+              <Route path="usage" element={<UsagePage />} />
+            </Route>
+            <Route element={<RoleOnly role="owner" />}>
+              <Route path="channels" element={<ChannelsPage />} />
+              <Route path="team" element={<TeamPage />} />
+              <Route path="account" element={<AccountPage />} />
+            </Route>
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

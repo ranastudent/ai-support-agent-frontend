@@ -2,7 +2,9 @@ import { createContext, useContext } from 'react';
 import type {
   Account,
   DeleteBusinessInput,
+  GoogleJoinInput,
   GoogleLoginInput,
+  JoinInput,
   LoginInput,
   SignupInput,
 } from '../api/client';
@@ -19,6 +21,9 @@ export type Auth = {
   logIn: (input: LoginInput) => Promise<void>;
   /** Creates an account when the input has a `businessName`. */
   logInWithGoogle: (input: GoogleLoginInput) => Promise<void>;
+  /** Creates a login in the business that sent an invitation. */
+  join: (input: JoinInput) => Promise<void>;
+  joinWithGoogle: (input: GoogleJoinInput) => Promise<void>;
   /** Connects Google to the account that is logged in. */
   linkGoogle: (credential: string) => Promise<void>;
   logOut: () => Promise<void>;
