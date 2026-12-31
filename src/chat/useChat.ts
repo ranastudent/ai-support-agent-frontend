@@ -8,7 +8,9 @@ import {
   type FormInput,
   type SentMessage,
   type SentVoice,
+  type LiveSession,
   type StartedChat,
+  type VoiceLanguage,
 } from '../api/client';
 import { wakeServer } from '../api/wake';
 
@@ -16,6 +18,7 @@ export type ShownMessage = Omit<ChatMessage, 'createdAt'> & {
   problem?: string;
   /** A recording of this visit. An earlier one is loaded from the API. */
   sound?: Blob;
+  language?: VoiceLanguage;
 };
 
 type State =
@@ -178,25 +181,34 @@ export function useChat(key: string) {
       });
     },
     /** The text of a recording is known only after the AI has listened to it. */
-    sendVoice: (sound: Blob, failedId?: string) =>
-      deliver({ ...fromCustomer(''), voice: true, sound }, failedId, async (accessToken) => {
-        const { question, message } = await callApi<SentVoice>('/chat/voice-messages', {
+    sendVoice: (sound: Blob, language?: VoiceLanguage, failedId?: string) => {
+      const asked = { ...fromCustomer(''), voice: true, sound, language };
+      return deliver(asked, failedId, async (accessToken) => {
+        const path = `/chat/voice-messages${language ? `?language=${language}` : ''}`;
+        const { question, message } = await callApi<SentVoice>(path, {
           method: 'POST',
           body: sound,
           accessToken,
         });
         return [{ ...question, sound }, message];
-      }),
+      });
+    },
     /** The words of a recording, for the text box. */
-    transcribe: async (sound: Blob): Promise<string> => {
+    transcribe: async (sound: Blob, language: VoiceLanguage): Promise<string> => {
       if (state.phase !== 'open') return '';
-      const { text } = await callApi<{ text: string }>('/chat/transcript', {
+      const { text } = await callApi<{ text: string }>(`/chat/transcript?language=${language}`, {
         method: 'POST',
         body: sound,
         accessToken: state.token,
       });
       return text;
     },
+    /** Lets the browser turn speech into text word by word. */
+    openLive: (language: VoiceLanguage): Promise<LiveSession> =>
+      callApi<LiveSession>(`/chat/live-voice?language=${language}`, {
+        method: 'POST',
+        accessToken: state.phase === 'open' ? state.token : undefined,
+      }),
     loadVoice: (id: string): Promise<Blob> =>
       callApi<Blob>(`/chat/messages/${id}/voice`, {
         accessToken: state.phase === 'open' ? state.token : undefined,

@@ -4,7 +4,13 @@ import type { ChatMessage, StartedChat } from '../api/client';
 import { resetWakeState, RETRY_EVERY_MS, SLOW_AFTER_MS } from '../api/wake';
 import { ChatWindow } from './ChatWindow';
 import { textOn } from './look';
+import { startLiveWords } from './live';
 import { startRecording } from './recorder';
+
+vi.mock('./live', async (original) => ({
+  ...(await original<typeof import('./live')>()),
+  startLiveWords: vi.fn(),
+}));
 
 vi.mock('./recorder', async (original) => ({
   ...(await original<typeof import('./recorder')>()),
@@ -279,6 +285,9 @@ describe('forms', () => {
 describe('voice', () => {
   const sound = new Blob(['sound'], { type: 'audio/webm' });
   const cancel = vi.fn();
+  const stopLive = vi.fn();
+  let words: string | null;
+  let say: (words: string) => void;
   const press = async (name: string) => {
     fireEvent.click(screen.getByRole('button', { name }));
     await wait();
@@ -286,38 +295,81 @@ describe('voice', () => {
   const speak = () => press('Speak instead of typing');
   beforeEach(() => {
     cancel.mockReset();
+    stopLive.mockReset();
+    vi.mocked(startLiveWords).mockClear();
+    localStorage.setItem('chat-voice-language', 'en');
+    words = 'চায়ের';
+    vi.mocked(startLiveWords).mockImplementation((_stream, _open, onWords) => {
+      say = onWords;
+      return { finish: () => Promise.resolve(words), cancel: stopLive };
+    });
     vi.mocked(startRecording).mockResolvedValue({
+      stream: {} as MediaStream,
       readLevel: () => 0.5,
       finish: () => Promise.resolve(sound),
       cancel,
     });
   });
 
-  it('writes the words into the text box and does not send them', async () => {
-    let answer: (response: Response) => void = () => undefined;
-    api['POST /chat/transcript'] = () => new Promise((resolve) => (answer = resolve));
+  it('shows each word while the customer speaks, and sends nothing', async () => {
     await open();
     fireEvent.change(input(), { target: { value: 'হ্যালো,' } });
     await speak();
     expect(screen.getByText(/say nothing private/)).toBeVisible();
-    await press('Turn into text');
-    expect(input()).toHaveAttribute('placeholder', 'Writing down your words…');
-    answer(Response.json({ text: 'চায়ের দাম কত?' }));
-    await wait();
+    act(() => say('চায়ের'));
+    expect(input()).toHaveValue('হ্যালো, চায়ের');
+    act(() => say('চায়ের দাম'));
+    expect(input()).toHaveValue('হ্যালো, চায়ের দাম');
+    expect(input()).toHaveAttribute('readonly');
+    words = 'চায়ের দাম কত?';
+    await press('Done');
     expect(input()).toHaveValue('হ্যালো, চায়ের দাম কত?');
     expect(input()).toHaveFocus();
+    expect(calls.some(({ call }) => call.includes('voice') || call.includes('transcript'))).toBe(
+      false,
+    );
     expect(sent()).toEqual([]);
   });
 
+  it.each([
+    ['the live words are missing', null],
+    ['Bengali comes in Latin letters', 'chayer dam koto'],
+  ])('uses the recording when %s', async (_name, heard) => {
+    localStorage.setItem('chat-voice-language', 'bn');
+    words = heard;
+    api['POST /chat/transcript?language=bn'] = () => Response.json({ text: 'চায়ের দাম কত?' });
+    await open();
+    await speak();
+    await press('Done');
+    expect(input()).toHaveValue('চায়ের দাম কত?');
+  });
+
+  it('starts again in the other language and remembers it', async () => {
+    localStorage.setItem('chat-voice-language', 'bn');
+    await open();
+    await speak();
+    await press('English');
+    expect(stopLive).toHaveBeenCalled();
+    expect(startLiveWords).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
+    expect(localStorage.getItem('chat-voice-language')).toBe('en');
+    await press('Delete the recording');
+    expect(input()).toHaveValue('');
+    expect(input()).not.toHaveAttribute('readonly');
+  });
+
   it('sends a voice message and shows what the AI understood', async () => {
-    api['POST /chat/voice-messages'] = refusal(503, 'Voice does not work at the moment.');
+    api['POST /chat/voice-messages?language=en'] = refusal(
+      503,
+      'Voice does not work at the moment.',
+    );
     await open();
     await speak();
     await press('Send voice');
     expect(screen.getByRole('alert')).toHaveTextContent('Voice does not work');
 
     const question = message({ role: 'customer', text: 'Tea price?', voice: true, sources: [] });
-    api['POST /chat/voice-messages'] = () =>
+    api['POST /chat/voice-messages?language=en'] = () =>
       Response.json({ status: 'open', message: message(), question });
     await press('Send again');
     expect(screen.queryByRole('alert')).toBeNull();
