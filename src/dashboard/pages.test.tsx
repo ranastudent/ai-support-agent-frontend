@@ -505,15 +505,17 @@ it('plays the example on the start page without calling the server', async () =>
   expect(calls.map(({ call }) => call)).toEqual(['GET /status']);
 });
 
-it('jumps to a chapter of the tour', async () => {
+it('jumps to a chapter of the guide, with sound and subtitles', async () => {
   localStorage.clear();
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
   await open('/');
-  await press('A question in Bengali');
-  const video = screen.getByLabelText<HTMLVideoElement>(/^Tour of the demo shop/);
-  expect(video.currentTime).toBe(15);
+  await press(/Teach the agent/);
+  const video = screen.getByLabelText<HTMLVideoElement>(/^Guide:/);
+  expect(video.currentTime).toBe(94.6);
+  expect(video.muted).toBe(false);
+  expect(video.querySelector('track')).toHaveAttribute('srclang', 'en');
   expect(play).toHaveBeenCalledOnce();
-  expect(screen.getByRole('button', { name: 'A question in Bengali' })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: /Teach the agent/ })).toHaveAttribute(
     'aria-current',
     'step',
   );
