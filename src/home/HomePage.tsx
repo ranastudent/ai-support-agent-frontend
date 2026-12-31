@@ -21,6 +21,11 @@ export function HomePage() {
         </span>
         <Link to={isGuest ? '/login' : '/dashboard'}>{isGuest ? 'Log in' : 'Dashboard'}</Link>
       </header>
+      {state.phase === 'guest' && state.deleted && (
+        <p role="status" className="panel">
+          Your business and everything that belonged to it is deleted.
+        </p>
+      )}
       <h1>
         Answers customers, and <mark>shows the proof</mark>
       </h1>
@@ -67,6 +72,9 @@ export function HomePage() {
         </p>
       </section>
       <StatusPanel />
+      <footer className="home-foot">
+        <Link to="/privacy">Privacy policy</Link>
+      </footer>
     </main>
   );
 }

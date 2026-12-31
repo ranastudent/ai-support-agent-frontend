@@ -1,0 +1,8 @@
+.danger-zone {
+  border-color: color-mix(in srgb, var(--problem) 55%, var(--line));
+  box-shadow: inset 4px 0 var(--problem);
+}
+
+.danger-zone .field {
+  max-width: 26rem;
+}

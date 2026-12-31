@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { errorMessage, type ConversationDetail } from '../api/client';
 import { callAsUser, callAwake } from '../auth/session';
 import { useGuard } from '../auth/useGuard';
@@ -8,6 +8,7 @@ import { Bubble } from '../chat/Bubble';
 import { PictureView } from '../chat/PictureView';
 import { VoicePlayer } from '../chat/VoicePlayer';
 import '../chat/chat.css';
+import { ConfirmButton } from '../ui/ConfirmButton';
 import { LoadState } from '../ui/LoadState';
 import { Stars } from '../ui/Stars';
 import { usePolling } from '../ui/usePolling';
@@ -18,6 +19,7 @@ const NEWS_EVERY_MS = 5_000;
 
 export function Conversation({ id, onChange }: { id: string; onChange: () => Promise<void> }) {
   const guard = useGuard();
+  const navigate = useNavigate();
   const conversation = useLoad<ConversationDetail>(`/conversations/${id}`);
   const { data, problem, loading, reload, refresh } = conversation;
   usePolling(refresh, data && NEWS_EVERY_MS, data?.messages.length);
@@ -113,6 +115,16 @@ export function Conversation({ id, onChange }: { id: string; onChange: () => Pro
             </ul>
           </div>
           <ReplyBox conversation={data} onChange={() => Promise.all([refresh(), onChange()])} />
+          <ConfirmButton
+            label="Delete this conversation"
+            question="The messages, recordings, pictures and tickets of this conversation are deleted for good. Orders stay."
+            confirm="Delete"
+            onConfirm={async () => {
+              await guard(callAwake(`/conversations/${id}`, { method: 'DELETE' }));
+              await navigate('/dashboard/conversations');
+              await onChange();
+            }}
+          />
         </>
       )}
     </section>

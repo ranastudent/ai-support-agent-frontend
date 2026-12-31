@@ -46,6 +46,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await session.logOut();
         setState({ phase: 'guest' });
       },
+      deleteBusiness: async (input) => {
+        await session.deleteBusiness(input);
+        setState({ phase: 'guest', deleted: true });
+      },
       sessionEnded: () => setState({ phase: 'guest' }),
       restore: () => setState({ phase: 'restoring' }),
     }),
