@@ -451,3 +451,44 @@ it('picks the text color that is easier to read', () => {
   expect(['#c2136b', '#000000', '#1a56db'].map(textOn)).toEqual(Array(3).fill('#ffffff'));
   expect(['#ffee00', '#ffffff', '#58dcd3'].map(textOn)).toEqual(Array(3).fill('#000000'));
 });
+
+describe('the rating', () => {
+  const star = (name: RegExp) => screen.getByRole('radio', { name });
+  beforeEach(() => {
+    api['PUT /chat/rating'] = () => new Response(null, { status: 204 });
+  });
+  const rated = () => calls.filter(({ call }) => call === 'PUT /chat/rating');
+
+  it('waits for an answer, and thanks for a good one', async () => {
+    await open();
+    expect(screen.queryByText('Did this help you?')).toBeNull();
+    await write('How much is tea?');
+    fireEvent.click(star(/^5 of 5/));
+    await wait();
+    expect(rated().map(({ body }) => body)).toEqual([{ stars: 5 }]);
+    expect(screen.getByText(/^Thank you!/)).toBeVisible();
+  });
+
+  it('asks what went wrong after a poor one', async () => {
+    await open();
+    await write('How much is tea?');
+    fireEvent.click(star(/^2 of 5/));
+    await wait();
+    fireEvent.change(screen.getByLabelText('What went wrong?'), { target: { value: 'Too slow' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Tell the shop' }));
+    await wait();
+    expect(rated().at(-1)?.body).toEqual({ stars: 2, comment: 'Too slow' });
+    expect(screen.queryByLabelText('What went wrong?')).toBeNull();
+  });
+
+  it('does not stand between the customer and a form', async () => {
+    api['POST /chat/messages'] = () =>
+      Response.json({
+        status: 'needs_human',
+        message: message({ outcome: 'handover', form: { type: 'ticket', value: null } }),
+      });
+    await open();
+    await write('Do you sell bikes?');
+    expect(screen.queryByText('Did this help you?')).toBeNull();
+  });
+});

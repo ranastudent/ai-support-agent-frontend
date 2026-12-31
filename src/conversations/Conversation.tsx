@@ -8,6 +8,7 @@ import { Bubble } from '../chat/Bubble';
 import { VoicePlayer } from '../chat/VoicePlayer';
 import '../chat/chat.css';
 import { LoadState } from '../ui/LoadState';
+import { Stars } from '../ui/Stars';
 import { usePolling } from '../ui/usePolling';
 import { describeWork, formatTime, REASON_LABELS, STATUS_LABELS } from './labels';
 import { ReplyBox } from './ReplyBox';
@@ -59,6 +60,11 @@ export function Conversation({ id, onChange }: { id: string; onChange: () => Pro
               {data.status === 'closed' ? 'Open again' : 'Mark as done'}
             </button>
           </div>
+          {data.rating !== null && (
+            <p className="rated" dir="auto">
+              <Stars count={data.rating} /> {data.ratingComment}
+            </p>
+          )}
           {changeProblem && (
             <p role="alert" className="problem">
               {changeProblem}

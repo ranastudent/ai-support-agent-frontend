@@ -10,6 +10,7 @@ import { OverviewPage } from './dashboard/OverviewPage';
 import { DocumentsPage } from './documents/DocumentsPage';
 import { OrdersPage } from './orders/OrdersPage';
 import { TicketsPage } from './tickets/TicketsPage';
+import { ReportPage } from './reports/ReportPage';
 import { TeachPage } from './teaching/TeachPage';
 import { UsagePage } from './usage/UsagePage';
 import { HomePage } from './home/HomePage';
@@ -35,6 +36,7 @@ export function App() {
             <Route path="tickets" element={<TicketsPage />} />
             <Route path="teach" element={<TeachPage />} />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="reports" element={<ReportPage />} />
             <Route path="usage" element={<UsagePage />} />
           </Route>
         </Route>

@@ -6,6 +6,7 @@ export type StatusReport = Json<paths['/api/v1/status']['get']['responses'][200]
 export type Session = Json<paths['/api/v1/auth/login']['post']['responses'][200]>;
 export type Account = Json<paths['/api/v1/me']['get']['responses'][200]>;
 export type DocumentInfo = Json<paths['/api/v1/documents']['post']['responses'][201]>;
+export type Report = Json<paths['/api/v1/report']['get']['responses'][200]>;
 export type Teaching = Json<paths['/api/v1/teaching']['get']['responses'][200]>;
 export type WidgetSettings = Json<paths['/api/v1/widget-settings']['get']['responses'][200]>;
 export type WidgetChange = Json<paths['/api/v1/widget-settings']['put']['requestBody']>;
