@@ -6,6 +6,7 @@ import { callAwake } from '../auth/session';
 import { useGuard } from '../auth/useGuard';
 import { turnOffNotifications } from '../pwa/notifications';
 import { Field } from '../ui/Field';
+import { saveFile } from '../ui/saveFile';
 import './account.css';
 
 export function AccountPage() {
@@ -37,7 +38,8 @@ function Download({ name }: { name: string }) {
     setProblem(null);
     try {
       const data = await guard(callAwake('/business/export'));
-      saveFile(JSON.stringify(data, null, 2), `${fileName(name)}-${today()}.json`);
+      const file = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      saveFile(file, `${fileName(name)}-${today()}.json`);
       setPhase('done');
     } catch (error) {
       setProblem(errorMessage(error));
@@ -145,16 +147,6 @@ function DeleteBusiness({ name, hasPassword }: { name: string; hasPassword: bool
       </button>
     </form>
   );
-}
-
-function saveFile(text: string, name: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  // The browser needs the address until it has started the download.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 const today = () => new Date().toLocaleDateString('en-CA');

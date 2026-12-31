@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { errorMessage, type OrderInfo } from '../api/client';
 import { callAwake } from '../auth/session';
 import { useGuard } from '../auth/useGuard';
 import { useLoad } from '../auth/useLoad';
 import { formatTime } from '../conversations/labels';
+import { CsvBox } from '../csv/CsvBox';
 import { Field } from '../ui/Field';
 import { LoadState } from '../ui/LoadState';
 import { usePolling } from '../ui/usePolling';
@@ -32,7 +33,10 @@ const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 
 
 export function OrdersPage() {
   const guard = useGuard();
-  const { data, problem, loading, reload, refresh } = useLoad<{ orders: OrderInfo[] }>('/orders');
+  const [search, setSearch] = useState('');
+  const query = search ? `?${new URLSearchParams({ search })}` : '';
+  const list = useLoad<{ orders: OrderInfo[] }>(`/orders${query}`);
+  const { data, problem, loading, reload, refresh } = list;
   usePolling(refresh, 30_000, data);
   const [busy, setBusy] = useState(false);
   const [addProblem, setAddProblem] = useState<string | null>(null);
@@ -60,8 +64,16 @@ export function OrdersPage() {
         Orders from the chat arrive here. Customers can also ask where an order is, after they enter
         its number together with their phone number or email.
       </p>
+      <CsvBox
+        path="/orders"
+        what="orders"
+        hint="A new order needs Order number, Customer, Phone, Items and Total. Address, Status and Expected on are optional. For a known order, the file changes only the columns it has. In Excel, save it as CSV UTF-8."
+        onDone={reload}
+      />
+      <SearchField onSearch={setSearch} />
       <LoadState loading={loading} problem={problem} onRetry={reload} />
-      {orders?.length === 0 && (
+      {orders?.length === 0 && search && <p>No order matches “{search}”.</p>}
+      {orders?.length === 0 && !search && (
         <section className="panel">
           <h2>No orders yet</h2>
           <p>
@@ -98,6 +110,27 @@ export function OrdersPage() {
         </ul>
       )}
     </>
+  );
+}
+
+/** Asks the server only once the owner stops typing. */
+function SearchField({ onSearch }: { onSearch: (search: string) => void }) {
+  const [typed, setTyped] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => onSearch(typed.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [typed, onSearch]);
+  return (
+    <div className="order-search">
+      <Field
+        label="Find an order"
+        type="search"
+        placeholder="Number, name or phone"
+        maxLength={60}
+        value={typed}
+        onChange={(event) => setTyped(event.target.value)}
+      />
+    </div>
   );
 }
 
