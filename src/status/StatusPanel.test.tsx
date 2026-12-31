@@ -40,10 +40,13 @@ describe('StatusPanel', () => {
 
   it('explains a slow start and recovers when the server wakes up', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     fetchMock.mockResolvedValueOnce(Response.json(healthy));
     render(<StatusPanel />);
     await wait(SLOW_AFTER_MS);
-    expect(screen.getByRole('status')).toHaveTextContent('waking up');
+    expect(screen.getByRole('status')).toHaveTextContent(/^36.*waking up/);
+    await act(() => vi.advanceTimersByTimeAsync(3_000));
+    expect(screen.getByRole('status')).toHaveTextContent(/^33/);
     await wait(RETRY_EVERY_MS);
     expect(screen.getByRole('status')).toHaveTextContent('Everything is working');
   });
