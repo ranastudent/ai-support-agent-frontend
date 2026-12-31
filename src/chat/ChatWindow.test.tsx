@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChatMessage, Shop, StartedChat } from '../api/client';
-import { resetWakeState, RETRY_EVERY_MS, SLOW_AFTER_MS } from '../api/wake';
+import { resetWakeState, RETRY_EVERY_MS, CHAT_SLOW_AFTER_MS } from '../api/wake';
 import { ChatWindow } from './ChatWindow';
 import { textOn } from './look';
 import { startLiveWords } from './live';
@@ -161,8 +161,12 @@ describe('opening', () => {
     const awake = api['GET /status'];
     api['GET /status'] = () => Promise.reject(new TypeError('asleep'));
     await open();
-    await wait(SLOW_AFTER_MS);
-    expect(screen.getByText(/waking up/)).toBeVisible();
+    await wait(CHAT_SLOW_AFTER_MS);
+    expect(screen.getByText(/runs on a free server/)).toBeVisible();
+    expect(screen.getByText(/assistant is waking up/)).toBeVisible();
+    expect(screen.getByText('1')).toBeVisible();
+    await wait(3_000);
+    expect(screen.getByText('4')).toBeVisible();
     if (awake) api['GET /status'] = awake;
     await wait(RETRY_EVERY_MS);
     expect(input()).toBeVisible();
