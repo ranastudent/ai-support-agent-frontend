@@ -467,6 +467,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat/live-voice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open a session in which words appear while the customer speaks */
+        post: operations["openLiveVoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat/transcript": {
         parameters: {
             query?: never;
@@ -2985,9 +3002,91 @@ export interface operations {
             };
         };
     };
+    openLiveVoice: {
+        parameters: {
+            query?: {
+                language?: "bn" | "en";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What the browser needs to connect to the AI service */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description A WebSocket with a key that works once */
+                        url: string;
+                        /** @description The first message to send */
+                        setup: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description `chat_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many attempts */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `voice_unavailable` */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
     transcribe: {
         parameters: {
-            query?: never;
+            query?: {
+                language?: "bn" | "en";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3116,7 +3215,9 @@ export interface operations {
     };
     sendVoice: {
         parameters: {
-            query?: never;
+            query?: {
+                language?: "bn" | "en";
+            };
             header?: never;
             path?: never;
             cookie?: never;

@@ -1,0 +1,35 @@
+.waking {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+}
+
+/* The ring empties like a clock while the seconds pass. */
+.waking-ring {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background:
+    radial-gradient(closest-side, var(--surface) 78%, transparent 80%),
+    conic-gradient(var(--marker) calc(var(--left) * 1turn), var(--line) 0);
+  border-radius: 50%;
+}
+
+.waking-ring[data-late='true'] {
+  background:
+    radial-gradient(closest-side, var(--surface) 78%, transparent 80%),
+    conic-gradient(var(--marker), var(--accent), var(--good), var(--line));
+  animation: waking-turn 1.2s linear infinite;
+}
+
+@keyframes waking-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

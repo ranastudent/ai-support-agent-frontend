@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useIsSlow } from '../ui/useIsSlow';
+import { Waking } from '../ui/Waking';
 import { DocumentRow } from './DocumentRow';
 import { UploadForm } from './UploadForm';
 import { useDocuments } from './useDocuments';
@@ -20,11 +21,7 @@ export function DocumentsPage() {
         <h2 id="documents-heading" ref={heading} tabIndex={-1}>
           Your documents
         </h2>
-        {loading && (
-          <p role="status">
-            {slow ? 'The server is waking up. This can take about a minute.' : 'Loading…'}
-          </p>
-        )}
+        {loading && <p role="status">{slow ? <Waking /> : 'Loading…'}</p>}
         {problem && (
           <>
             <p role="alert" className="problem">

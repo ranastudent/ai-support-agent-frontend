@@ -21,8 +21,13 @@ export default tseslint.config(
         document: 'readonly',
         window: 'readonly',
         location: 'readonly',
+        fetch: 'readonly',
         URL: 'readonly',
         URLSearchParams: 'readonly',
+        // Only in an audio worklet.
+        AudioWorkletProcessor: 'readonly',
+        registerProcessor: 'readonly',
+        sampleRate: 'readonly',
       },
     },
   },

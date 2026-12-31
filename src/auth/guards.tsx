@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router';
 import { useIsSlow } from '../ui/useIsSlow';
+import { Waking } from '../ui/Waking';
 import { useAuth } from './auth-context';
 
 /** Shows its pages only after login. */
@@ -25,11 +26,13 @@ function Restoring() {
   return (
     <main className="page">
       <p role="status">
-        {state.phase === 'unreachable'
-          ? 'The server did not answer.'
-          : slow
-            ? 'The server is waking up. This can take about a minute.'
-            : 'Loading…'}
+        {state.phase === 'unreachable' ? (
+          'The server did not answer.'
+        ) : slow ? (
+          <Waking />
+        ) : (
+          'Loading…'
+        )}
       </p>
       {state.phase === 'unreachable' && (
         <button type="button" onClick={restore}>
