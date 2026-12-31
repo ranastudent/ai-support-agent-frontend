@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ApiError, errorMessage, type ChatMessage, type FormInput } from '../api/client';
+import { ApiError, errorMessage, type ChatMessage, type FormInput, type Shop } from '../api/client';
 import { Field } from '../ui/Field';
+import { OrderForm } from './OrderForm';
 
 type Form = NonNullable<ChatMessage['form']>;
 
@@ -29,12 +30,24 @@ type Props = {
   form: Form;
   /** The language of the message above the form. */
   text: string;
+  loadShop: () => Promise<Shop>;
   onSubmit: (input: FormInput) => Promise<void>;
 };
 
 /** Asks for something the AI must not see. The API reads it without a model. */
-export function ChatForm({ form, text, onSubmit }: Props) {
-  const texts = TEXTS[/\p{Script=Bengali}/u.test(text) ? 'bn' : 'en'];
+export function ChatForm({ form, text, loadShop, onSubmit }: Props) {
+  const bengali = /\p{Script=Bengali}/u.test(text);
+  return form.type === 'purchase' ? (
+    <OrderForm chosen={form.value} bengali={bengali} loadShop={loadShop} onSubmit={onSubmit} />
+  ) : (
+    <ContactForm form={form} bengali={bengali} onSubmit={onSubmit} />
+  );
+}
+
+type ContactProps = Pick<Props, 'form' | 'onSubmit'> & { bengali: boolean };
+
+function ContactForm({ form, bengali, onSubmit }: ContactProps) {
+  const texts = TEXTS[bengali ? 'bn' : 'en'];
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});

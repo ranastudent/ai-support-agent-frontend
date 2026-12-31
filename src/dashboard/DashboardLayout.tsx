@@ -66,6 +66,7 @@ export function DashboardLayout() {
             <NavLink to="/dashboard/teach">Teach</NavLink>
             <NavLink to="/dashboard/widget">Chat widget</NavLink>
             <NavLink to="/dashboard/channels">Channels</NavLink>
+            <NavLink to="/dashboard/products">Products</NavLink>
             <NavLink to="/dashboard/orders">Orders</NavLink>
             <NavLink to="/dashboard/reports">Reports</NavLink>
             <NavLink to="/dashboard/usage">Usage</NavLink>

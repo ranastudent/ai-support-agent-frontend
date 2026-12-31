@@ -391,6 +391,7 @@ form > .problem {
 }
 
 .state[data-status='ready'],
+.state[data-status='delivered'],
 .state[data-status='open'] {
   color: var(--good);
 }
@@ -399,10 +400,13 @@ form > .problem {
   color: var(--problem);
 }
 
-.state[data-status='needs_human'] {
+.state[data-status='needs_human'],
+.state[data-status='new'],
+.state[data-status='shipped'] {
   color: var(--accent);
 }
 
+.state[data-status='cancelled'],
 .state[data-status='closed'] {
   color: var(--muted);
 }

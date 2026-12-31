@@ -176,7 +176,12 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
               </>
             )}
             {message.form && index === messages.length - 1 && (
-              <ChatForm form={message.form} text={message.text} onSubmit={submitForm} />
+              <ChatForm
+                form={message.form}
+                text={message.text}
+                loadShop={chat.loadShop}
+                onSubmit={submitForm}
+              />
             )}
           </Bubble>
         ))}

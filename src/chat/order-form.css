@@ -1,0 +1,116 @@
+.order-lines {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.order-lines li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1.5px dotted var(--line);
+  animation: arrive-line 0.25s ease-out;
+}
+
+@keyframes arrive-line {
+  from {
+    opacity: 0;
+    transform: translateX(-0.5rem);
+  }
+}
+
+.order-name {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.order-name small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.stepper output {
+  min-width: 1.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.chat-form .stepper button {
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.25rem;
+  color: var(--text);
+  background: var(--page);
+  border-color: var(--line);
+}
+
+.areas {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.areas legend {
+  margin-bottom: 0.25rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.areas label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--page);
+  border: 1.5px solid var(--line);
+  border-radius: 0.625rem;
+  cursor: pointer;
+}
+
+.areas label:has(:checked) {
+  border-color: var(--good);
+  box-shadow: inset 4px 0 var(--good);
+}
+
+.areas small {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.order-total {
+  margin: 0 0 0.875rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--page);
+  border-radius: 0.625rem;
+}
+
+.order-total div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.order-total dd {
+  margin: 0;
+}
+
+.order-total div:last-child {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.order-total div:last-child dd {
+  animation: arrive-line 0.25s ease-out;
+}
