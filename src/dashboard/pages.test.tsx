@@ -25,7 +25,13 @@ const settings: WidgetSettings = {
   allowedOrigins: [],
 };
 const at = '2026-12-30T10:00:00.000Z';
-const row = { id: 'c1', channel: 'web', status: 'needs_human', lastMessageAt: at } as const;
+const row = {
+  id: 'c1',
+  channel: 'web',
+  status: 'needs_human',
+  agentPaused: false,
+  lastMessageAt: at,
+} as const;
 const inbox = (changes: Partial<ConversationList> = {}): ConversationList => ({
   conversations: [{ ...row, createdAt: at, preview: 'Do you sell bikes?' }],
   needsHuman: 1,
@@ -110,7 +116,7 @@ const usage: Usage = {
 type Handler = (init: RequestInit) => Response;
 let api: Record<string, Handler>;
 const calls: { call: string; body: unknown }[] = [];
-const wait = () => act(() => vi.advanceTimersByTimeAsync(0));
+const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms));
 const open = async (path: string) => {
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -240,6 +246,50 @@ describe('conversations page', () => {
     expect(calls.find(({ call }) => call.startsWith('PATCH'))?.body).toEqual({ status: 'closed' });
     expect(screen.getByRole('button', { name: 'Open again' })).toBeVisible();
     expect(screen.queryByRole('link', { name: /Do you sell bikes/ })).toBeNull();
+  });
+
+  it('answers the customer, shows what comes back, and calls the agent again', async () => {
+    api['POST /conversations/c1/messages'] = () => new Response(null, { status: 204 });
+    await open('/dashboard/conversations/c1');
+    const first = detail.messages[0]!;
+    const team = { ...first, id: 'm3', role: 'team', text: 'Yes, from May.' } as const;
+    const paused = { ...detail, agentPaused: true, messages: [...detail.messages, team] };
+    api['GET /conversations/c1'] = () => Response.json(paused);
+    fireEvent.change(screen.getByLabelText('Your answer'), {
+      target: { value: ' Yes, from May. ' },
+    });
+    await press('Send');
+    expect(calls.find(({ call }) => call === 'POST /conversations/c1/messages')?.body).toEqual({
+      text: 'Yes, from May.',
+    });
+    expect(screen.getByLabelText('Your answer')).toHaveValue('');
+    expect(screen.getByText('Yes, from May.')).toBeVisible();
+
+    const thanks = { ...first, id: 'm4', text: 'Thank you!' };
+    api['GET /conversations/c1'] = () =>
+      Response.json({ ...paused, messages: [...paused.messages, thanks] });
+    await wait(5_000);
+    expect(screen.getByText('Thank you!')).toBeVisible();
+    // One failed look for news does not empty the page.
+    api['GET /conversations/c1'] = () => new Response(null, { status: 500 });
+    await wait(5_000);
+    expect(screen.getByText('Thank you!')).toBeVisible();
+
+    await press('Let the agent answer again');
+    expect(calls.find(({ call }) => call === 'PATCH /conversations/c1')?.body).toEqual({
+      agentPaused: false,
+      status: 'open',
+    });
+  });
+
+  it('keeps the text when the answer cannot be delivered', async () => {
+    api['POST /conversations/c1/messages'] = () =>
+      Response.json({ error: { code: 'x', message: 'Not delivered.' } }, { status: 502 });
+    await open('/dashboard/conversations/c1');
+    fireEvent.change(screen.getByLabelText('Your answer'), { target: { value: 'Hello' } });
+    await press('Send');
+    expect(screen.getByRole('alert')).toHaveTextContent('Not delivered.');
+    expect(screen.getByLabelText('Your answer')).toHaveValue('Hello');
   });
 
   it('filters and pages', async () => {

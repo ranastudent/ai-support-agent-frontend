@@ -243,7 +243,9 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
           <p className="chat-note">
             {speaking
               ? 'Google turns your voice into text, so say nothing private. A voice message is deleted after 30 days.'
-              : 'An AI answers and can be wrong. Google processes the messages, so share nothing private.'}
+              : chat.withPerson
+                ? 'A person from the team reads this chat, and the answer appears here.'
+                : 'An AI answers and can be wrong. Google processes the messages, so share nothing private.'}
           </p>
         </>
       )}

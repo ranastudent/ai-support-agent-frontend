@@ -24,6 +24,14 @@ export function useLoad<T>(path: string | null) {
     if (mine === latest.current) setLoaded(next);
   }, [path, guard]);
 
+  /** Looks for news. What is on the page stays when that fails. */
+  const refresh = useCallback(async () => {
+    if (path === null) return;
+    const mine = latest.current;
+    const data = await guard(callAwake<T>(path));
+    if (mine === latest.current) setLoaded({ path, data, problem: null });
+  }, [path, guard]);
+
   useEffect(() => {
     void load();
     return () => {
@@ -37,5 +45,6 @@ export function useLoad<T>(path: string | null) {
     problem: current?.problem ?? null,
     loading: path !== null && current === null,
     reload: load,
+    refresh,
   };
 }
