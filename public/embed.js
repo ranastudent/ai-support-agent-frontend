@@ -81,7 +81,7 @@
     }
     if (open && !frame) {
       if (question) address.searchParams.set('ask', question);
-      // The countdown in the chat goes on from here.
+      // The count of the seconds in the chat goes on from here.
       if (!awake) address.searchParams.set('waking', String(Date.now() - askedAt));
       frame = document.createElement('iframe');
       frame.title = 'Chat';
