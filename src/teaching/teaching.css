@@ -1,0 +1,36 @@
+/* The question sits in a speech bubble, as the customer sent it. */
+.asked {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.5rem 0.875rem;
+  color: var(--on-marker);
+  background: var(--marker);
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  font-weight: 600;
+}
+
+.stub-body .taught {
+  margin-top: 0.75rem;
+  padding-left: 0.875rem;
+  border-left: 3px solid var(--good);
+  white-space: pre-line;
+}
+
+.teach-form textarea {
+  min-height: 6rem;
+}
+
+.stub-body .teach-form {
+  margin-top: 1rem;
+}
+
+.taught-heading {
+  margin-top: 2.5rem;
+}
+
+.all-known {
+  padding: 1rem;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius);
+}
