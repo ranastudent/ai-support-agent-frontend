@@ -38,7 +38,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['public/**/*.js'],
+    files: ['public/**/*.js', 'src/theme/boot.js'],
     languageOptions: {
       globals: {
         document: 'readonly',
@@ -47,6 +47,9 @@ export default tseslint.config(
         fetch: 'readonly',
         URL: 'readonly',
         URLSearchParams: 'readonly',
+        localStorage: 'readonly',
+        CustomEvent: 'readonly',
+        Element: 'readonly',
         // Only in an audio worklet.
         AudioWorkletProcessor: 'readonly',
         registerProcessor: 'readonly',

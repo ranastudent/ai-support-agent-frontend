@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
 import { CONTACT, POLICY, type PolicyLanguage } from './policy';
 import './privacy.css';
 
@@ -24,11 +24,6 @@ export function PrivacyPage() {
   return (
     <main className="page policy" lang={language}>
       <title>{`${title} · AI Support Agent`}</title>
-      <p>
-        <Link to="/" lang="en">
-          AI Support Agent
-        </Link>
-      </p>
       <h1>{title}</h1>
       <div className="filters" role="group" aria-label="Language">
         {LANGUAGES.map(([code, name]) => (

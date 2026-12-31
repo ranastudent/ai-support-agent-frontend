@@ -3,11 +3,12 @@
  * Marigold means one thing everywhere: this text is the proof.
  */
 :root {
+  /* `theme/boot.js` sets data-theme before the first paint. */
   color-scheme: light dark;
   --text: light-dark(#221047, #f1ecff);
   --muted: light-dark(#5b4f7d, #b5a9d8);
-  --surface: light-dark(#ffffff, #221742);
-  --page: light-dark(#f4f0fc, #150d2c);
+  --surface: light-dark(#ffffff, #1d1340);
+  --page: light-dark(#f4f0fc, #0f0926);
   --line: light-dark(#dbd3ef, #40316b);
   --accent: light-dark(#c2136b, #ff8cc2);
   --accent-edge: light-dark(#8a0a4a, #c44e88);
@@ -21,6 +22,33 @@
   font-family: 'Hind Siliguri', system-ui, sans-serif;
   line-height: 1.55;
   accent-color: var(--accent);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: lamp 0.65s ease-in-out;
+}
+
+@keyframes lamp {
+  from {
+    clip-path: circle(0 at var(--lamp-x, 100%) var(--lamp-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--lamp-x, 100%) var(--lamp-y, 0));
+  }
 }
 
 *,
