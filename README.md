@@ -67,9 +67,13 @@ The picture opens the guide: from a new account to the chat on your own website,
 |      ![Start page, light](docs/images/home-light.jpg)       |      ![Start page, dark](docs/images/home-dark.jpg)       |
 | ![Chat in the demo shop, light](docs/images/chat-light.jpg) | ![Chat in the demo shop, dark](docs/images/chat-dark.jpg) |
 
-|                  Documents                   |                 Orders                 |                                         Phone                                         |
-| :------------------------------------------: | :------------------------------------: | :-----------------------------------------------------------------------------------: |
-| ![Documents page](docs/images/documents.jpg) | ![Orders page](docs/images/orders.jpg) | <img src="docs/images/phone-dark.jpg" alt="Orders page on a phone, dark" width="220"> |
+|                  Documents                   |                 Orders                 |
+| :------------------------------------------: | :------------------------------------: |
+| ![Documents page](docs/images/documents.jpg) | ![Orders page](docs/images/orders.jpg) |
+
+On a phone, in the dark theme:
+
+<img src="docs/images/phone-dark.jpg" alt="Orders page on a phone, dark" width="260">
 
 ## Tech stack
 
