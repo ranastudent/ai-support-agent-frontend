@@ -38,6 +38,13 @@ export function useInstallOffer() {
   };
 }
 
+export const APK = '/download/ai-support-agent.apk';
+
+/** An Android phone that shows the site in a browser can also take the app as a file. */
+export const canTakeApk = () =>
+  navigator.userAgent.includes('Android') &&
+  !window.matchMedia?.('(display-mode: standalone)').matches;
+
 /** Safari on an iPhone or iPad sends no offer. The visitor must use its Share menu. */
 export function needsShareMenu(): boolean {
   if (!('standalone' in navigator) || navigator.standalone) return false;
