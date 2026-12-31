@@ -7,6 +7,7 @@ import type {
   ConversationList,
   OrderInfo,
   Report,
+  Shop,
   Teaching,
   TicketList,
   Usage,
@@ -103,6 +104,9 @@ const order: OrderInfo = {
   status: 'shipped',
   items: '2 x green tea',
   totalTaka: 900,
+  address: null,
+  deliveryTaka: null,
+  createdAt: at,
   expectedOn: '2027-01-03',
 };
 const usage: Usage = {
@@ -340,7 +344,70 @@ it('adds demo orders to an empty list', async () => {
   await open('/dashboard/orders');
   await press('Add demo orders');
   expect(screen.getByText('DT-1002')).toBeVisible();
-  expect(screen.getByText('On the way')).toBeVisible();
+  expect(screen.getByText('On the way', { selector: '.state' })).toBeVisible();
+});
+
+it('moves an order from the chat on', async () => {
+  const fresh: OrderInfo = { ...order, status: 'new', email: null, address: 'House 1, Dhaka' };
+  api['GET /orders'] = () => Response.json({ orders: [fresh] });
+  api['PATCH /orders/o1'] = () => new Response(null, { status: 204 });
+  await open('/dashboard/orders');
+  expect(screen.getByText('House 1, Dhaka')).toBeVisible();
+  expect(screen.getByRole('link', { name: '01000001002' })).toHaveAttribute(
+    'href',
+    'tel:01000001002',
+  );
+  await press('Confirm');
+  expect(calls).toContainEqual({ call: 'PATCH /orders/o1', body: { status: 'processing' } });
+});
+
+describe('products', () => {
+  const tea = { id: 'p1', name: 'Green tea', priceTaka: 350, inStock: true };
+  const shop: Shop = {
+    takesOrders: false,
+    deliveryAreas: [],
+    freeDeliveryFrom: null,
+    products: [tea],
+  };
+  const fill = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  beforeEach(() => {
+    api['GET /shop'] = () => Response.json(shop);
+    api['POST /shop/products'] = () => Response.json(tea, { status: 201 });
+    api['PUT /shop/products/p1'] = () => new Response(null, { status: 204 });
+    api['PUT /shop'] = () => new Response(null, { status: 204 });
+  });
+
+  it('are added, and marked as sold out', async () => {
+    await open('/dashboard/products');
+    fill('Name', 'Clay mug');
+    fill('Price in taka', '500');
+    await press('Add');
+    const mug = { name: 'Clay mug', priceTaka: 500, inStock: true };
+    expect(calls).toContainEqual({ call: 'POST /shop/products', body: mug });
+
+    fireEvent.click(screen.getByLabelText('Green tea is in stock'));
+    await act(async () => {});
+    const soldOut = { name: 'Green tea', priceTaka: 350, inStock: false };
+    expect(calls).toContainEqual({ call: 'PUT /shop/products/p1', body: soldOut });
+  });
+
+  it('can be ordered once the delivery is known', async () => {
+    await open('/dashboard/products');
+    fireEvent.click(screen.getByLabelText('Customers can order in the chat'));
+    fill('Area 1', 'Inside Dhaka');
+    fill('Delivery in taka', '60');
+    await press('Save');
+    expect(calls).toContainEqual({
+      call: 'PUT /shop',
+      body: {
+        takesOrders: true,
+        deliveryAreas: [{ name: 'Inside Dhaka', priceTaka: 60 }],
+        freeDeliveryFrom: null,
+      },
+    });
+    expect(screen.getByText('Saved')).toBeVisible();
+  });
 });
 
 it('shows what is left today, and every number of the chart in a table', async () => {
