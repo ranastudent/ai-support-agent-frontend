@@ -63,6 +63,7 @@ export function DashboardLayout() {
           </button>
           <div id="more-pages" className="more-pages" data-open={menuOpen} onClick={closeMenu}>
             <NavLink to="/dashboard/documents">Documents</NavLink>
+            <NavLink to="/dashboard/teach">Teach</NavLink>
             <NavLink to="/dashboard/widget">Chat widget</NavLink>
             <NavLink to="/dashboard/channels">Channels</NavLink>
             <NavLink to="/dashboard/orders">Orders</NavLink>
