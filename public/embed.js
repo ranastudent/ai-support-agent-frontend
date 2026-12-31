@@ -66,9 +66,7 @@
     </button>`;
   // The free server sleeps. Asking it now means that it is often awake when the chat is opened.
   const askedAt = Date.now();
-  let awake = false;
-  fetch(new URL('/api/v1/wake', script.src), { mode: 'no-cors', cache: 'no-store' }).then(
-    () => (awake = true),
+  fetch(new URL('/api/v1/wake', script.src), { mode: 'no-cors', cache: 'no-store' }).catch(
     () => undefined,
   );
 
@@ -81,8 +79,9 @@
     }
     if (open && !frame) {
       if (question) address.searchParams.set('ask', question);
-      // The count of the seconds in the chat goes on from here.
-      if (!awake) address.searchParams.set('waking', String(Date.now() - askedAt));
+      // The count of the seconds in the chat goes on from here. A sleeping server first answers with
+      // an error that this website cannot see, so the chat finds out itself if it has to wait.
+      address.searchParams.set('waking', String(Date.now() - askedAt));
       frame = document.createElement('iframe');
       frame.title = 'Chat';
       // The chat needs the address of this website to check that it may be shown here.
