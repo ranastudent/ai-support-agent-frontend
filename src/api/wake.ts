@@ -31,7 +31,7 @@ export const waitedMs = () => (askedAt === null ? 0 : Date.now() - askedAt);
 
 async function keepAsking() {
   askedAt ??= Date.now();
-  const deadline = Date.now() + GIVE_UP_AFTER_MS;
+  let deadline = Date.now() + GIVE_UP_AFTER_MS;
   while (Date.now() < deadline) {
     try {
       await fetchStatus(AbortSignal.timeout(deadline - Date.now()));
@@ -39,7 +39,14 @@ async function keepAsking() {
       askedAt = null;
       return;
     } catch {
-      await new Promise((resolve) => setTimeout(resolve, RETRY_EVERY_MS));
+      if (navigator.onLine) {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_EVERY_MS));
+      } else {
+        // Without a connection, nobody is waiting for the server yet.
+        await new Promise((resolve) => window.addEventListener('online', resolve, { once: true }));
+        askedAt = Date.now();
+        deadline = askedAt + GIVE_UP_AFTER_MS;
+      }
     }
   }
   askedAt = null;
