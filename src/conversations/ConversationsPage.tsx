@@ -3,8 +3,11 @@ import { Link, useParams } from 'react-router';
 import type { ConversationList } from '../api/client';
 import { useLoad } from '../auth/useLoad';
 import { LoadState } from '../ui/LoadState';
+import { usePolling } from '../ui/usePolling';
 import { Conversation } from './Conversation';
 import { CHANNEL_LABELS, formatTime, STATUS_LABELS } from './labels';
+
+const NEWS_EVERY_MS = 15_000;
 
 const FILTERS = [
   [null, 'All'],
@@ -22,7 +25,9 @@ export function ConversationsPage() {
   if (filter) query.set('status', filter);
   const before = pages.at(-1);
   if (before) query.set('before', before);
-  const { data, problem, loading, reload } = useLoad<ConversationList>(`/conversations?${query}`);
+  const list = useLoad<ConversationList>(`/conversations?${query}`);
+  const { data, problem, loading, reload, refresh } = list;
+  usePolling(refresh, data && NEWS_EVERY_MS, data?.conversations[0]?.lastMessageAt);
 
   return (
     <>
@@ -98,7 +103,7 @@ export function ConversationsPage() {
             )}
           </div>
         </section>
-        {id && <Conversation key={id} id={id} onChange={reload} />}
+        {id && <Conversation key={id} id={id} onChange={refresh} />}
       </div>
     </>
   );
