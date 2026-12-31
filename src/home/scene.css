@@ -1,0 +1,159 @@
+.scene {
+  display: block;
+  width: min(100%, 30rem);
+  height: auto;
+  margin: 0 auto;
+}
+
+.scene :is(rect, path, circle, text) {
+  transition:
+    fill 0.5s,
+    opacity 0.5s,
+    transform 0.9s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+
+.scene .night,
+[data-theme='dark'] .scene .day {
+  display: none;
+}
+
+[data-theme='dark'] .scene .night {
+  display: inline;
+}
+
+.scene-sky {
+  fill: light-dark(#ffd873, #241659);
+}
+
+.scene-cloud {
+  fill: #fff;
+  opacity: 0.85;
+  animation: drift 9s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(3rem);
+  }
+}
+
+.scene-sun {
+  fill: #f2651f;
+}
+
+.scene-moon {
+  fill: #ffe9b0;
+  opacity: 0;
+  transform: translateY(300px);
+}
+
+[data-theme='dark'] .scene-sun {
+  opacity: 0;
+  transform: translateY(300px);
+}
+
+[data-theme='dark'] .scene-moon {
+  opacity: 1;
+  transform: none;
+}
+
+.scene-road {
+  fill: light-dark(#7a5bd0, #0a0620);
+}
+
+.scene-wall {
+  fill: light-dark(#ffffff, #5a47a6);
+}
+
+.scene-sign {
+  fill: light-dark(#006a6c, #0f0926);
+}
+
+.scene-name {
+  font: 700 25px var(--display);
+  fill: light-dark(#ffffff, #ffce4f);
+}
+
+.scene-inside {
+  fill: #ffeccc;
+}
+
+.scene-shelf {
+  stroke: #b8562f;
+  stroke-width: 5;
+}
+
+.scene-closed {
+  font:
+    600 14px 'Hind Siliguri',
+    sans-serif;
+  fill: #b5a9d8;
+}
+
+.scene-counter {
+  fill: light-dark(#f2651f, #8a3f9c);
+}
+
+.scene-line {
+  fill: none;
+  stroke: light-dark(#c2450a, #6a2d7c);
+  stroke-width: 3;
+}
+
+.scene-awning-a {
+  fill: light-dark(#c2136b, #8f1d60);
+}
+
+.scene-awning-b {
+  fill: light-dark(#ffffff, #c9b9f2);
+}
+
+.bulb {
+  filter: drop-shadow(0 0 6px currentColor);
+  animation: twinkle 3.4s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.scene-ask {
+  fill: var(--accent);
+}
+
+.scene-ask-text {
+  font:
+    600 18px 'Hind Siliguri',
+    sans-serif;
+  fill: var(--on-accent);
+}
+
+.scene-answer {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.scene-proof {
+  fill: var(--marker);
+}
+
+.scene-answer-text {
+  font:
+    600 17px 'Hind Siliguri',
+    sans-serif;
+  fill: var(--on-marker);
+}
+
+.scene-time {
+  font:
+    500 14px 'Hind Siliguri',
+    sans-serif;
+  fill: var(--muted);
+}
+
+.scene-chat {
+  animation: arrive 0.6s 0.5s ease-out backwards;
+}

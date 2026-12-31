@@ -6,6 +6,7 @@ if (key) {
   script.src = '/embed.js';
   script.dataset.key = key;
   script.dataset.color = values.get('color') ?? '';
+  script.dataset.theme = values.get('theme') ?? '';
   document.body.append(script);
 } else {
   document.getElementById('help').textContent =
