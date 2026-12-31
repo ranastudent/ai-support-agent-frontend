@@ -64,6 +64,13 @@ export function OverviewPage() {
           </Link>
         </li>
         <li>
+          <h2>Teach the agent</h2>
+          <p>Answer the questions that it did not know, and it tells the next customer.</p>
+          <Link className="button" to="/dashboard/teach">
+            See open questions
+          </Link>
+        </li>
+        <li>
           <h2>Orders</h2>
           <p>
             {orders?.length
