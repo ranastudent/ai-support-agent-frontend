@@ -5,6 +5,7 @@ import { callAsUser, callAwake } from '../auth/session';
 import { useGuard } from '../auth/useGuard';
 import { useLoad } from '../auth/useLoad';
 import { Bubble } from '../chat/Bubble';
+import { PictureView } from '../chat/PictureView';
 import { VoicePlayer } from '../chat/VoicePlayer';
 import '../chat/chat.css';
 import { LoadState } from '../ui/LoadState';
@@ -77,14 +78,25 @@ export function Conversation({ id, onChange }: { id: string; onChange: () => Pro
                   key={message.id}
                   message={message}
                   player={
-                    message.voice && (
-                      <VoicePlayer
+                    message.picture ? (
+                      <PictureView
+                        alt="Sent by the customer"
                         load={() =>
                           guard(
-                            callAsUser<Blob>(`/conversations/${id}/messages/${message.id}/voice`),
+                            callAsUser<Blob>(`/conversations/${id}/messages/${message.id}/picture`),
                           )
                         }
                       />
+                    ) : (
+                      message.voice && (
+                        <VoicePlayer
+                          load={() =>
+                            guard(
+                              callAsUser<Blob>(`/conversations/${id}/messages/${message.id}/voice`),
+                            )
+                          }
+                        />
+                      )
                     )
                   }
                 >

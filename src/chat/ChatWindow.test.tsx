@@ -5,11 +5,17 @@ import { resetWakeState, RETRY_EVERY_MS, SLOW_AFTER_MS } from '../api/wake';
 import { ChatWindow } from './ChatWindow';
 import { textOn } from './look';
 import { startLiveWords } from './live';
+import { shrinkPicture } from './picture';
 import { startRecording } from './recorder';
 
 vi.mock('./live', async (original) => ({
   ...(await original<typeof import('./live')>()),
   startLiveWords: vi.fn(),
+}));
+
+vi.mock('./picture', async (original) => ({
+  ...(await original<typeof import('./picture')>()),
+  shrinkPicture: vi.fn(),
 }));
 
 vi.mock('./recorder', async (original) => ({
@@ -34,6 +40,7 @@ const message = (changes: Partial<ChatMessage> = {}): ChatMessage => ({
   form: null,
   sources: [{ document: 'menu.pdf', page: 2, quote: 'Green tea, 30 taka' }],
   voice: false,
+  picture: false,
   createdAt: '2026-12-30T10:00:00.000Z',
   ...changes,
 });
@@ -371,6 +378,70 @@ describe('forms', () => {
     await write('one');
     await write('two');
     expect(screen.getAllByLabelText('What do you need?')).toHaveLength(1);
+  });
+});
+
+describe('pictures', () => {
+  const photo = new Blob(['small'], { type: 'image/jpeg' });
+  const choose = async () => {
+    const file = new File(['large'], 'cup.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText('Picture'), { target: { files: [file] } });
+    await wait();
+  };
+  beforeEach(() => {
+    vi.mocked(shrinkPicture).mockReset().mockResolvedValue(photo);
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:1' }));
+    URL.revokeObjectURL = () => {};
+  });
+
+  it('are sent with a question, and what the AI saw appears', async () => {
+    let sentBody: unknown;
+    let caption: string | null = null;
+    api['POST /chat/pictures'] = (init) => {
+      sentBody = init.body;
+      caption = new Headers(init.headers).get('X-Caption');
+      const question = message({
+        role: 'customer',
+        text: 'দাম কত?\n[ছবি: মাটির কাপ]',
+        outcome: null,
+        sources: [],
+        picture: true,
+      });
+      return Response.json({ status: 'open', question, message: message() });
+    };
+    await open();
+    await choose();
+    expect(screen.getByAltText('The picture you will send')).toBeVisible();
+    expect(screen.getByText(/show nothing private/)).toBeVisible();
+    await write('দাম কত?');
+    expect(sentBody).toBe(photo);
+    expect(decodeURIComponent(caption ?? '')).toBe('দাম কত?');
+    expect(screen.getByText(/ছবি: মাটির কাপ/)).toBeVisible();
+    expect(screen.getByAltText('Your picture')).toBeVisible();
+    expect(screen.queryByAltText('The picture you will send')).toBeNull();
+    expect(sent()).toHaveLength(0);
+  });
+
+  it('can be sent again after a problem, and removed before', async () => {
+    api['POST /chat/pictures'] = refusal(422, 'The picture is too dark.');
+    await open();
+    await choose();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the picture' }));
+    expect(screen.queryByAltText('The picture you will send')).toBeNull();
+    await choose();
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await wait();
+    expect(screen.getByRole('alert')).toHaveTextContent('The picture is too dark.');
+    fireEvent.click(screen.getByRole('button', { name: 'Send again' }));
+    await wait();
+    expect(calls.filter(({ call }) => call === 'POST /chat/pictures')).toHaveLength(2);
+  });
+
+  it('are refused when the browser cannot read them', async () => {
+    vi.mocked(shrinkPicture).mockRejectedValue(new Error('no'));
+    await open();
+    await choose();
+    expect(screen.getByRole('alert')).toHaveTextContent('no picture that the browser can read');
   });
 });
 

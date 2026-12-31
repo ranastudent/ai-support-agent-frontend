@@ -7,6 +7,8 @@ import './chat.css';
 import { Icon } from '../ui/Icon';
 import { chatColors } from './look';
 import { joinWords } from './live';
+import { MAX_CAPTION, shrinkPicture } from './picture';
+import { PictureView } from './PictureView';
 import { canRecord } from './recorder';
 import { Rating } from './Rating';
 import { RecorderBar } from './RecorderBar';
@@ -27,8 +29,14 @@ type Props = {
 /** The whole widget. */
 export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
   const chat = useChat(widgetKey);
-  const { state, messages, busy, tryAgain, startNew, send, sendVoice, submitForm } = chat;
+  const { state, messages, busy, tryAgain, startNew, send, submitForm } = chat;
+  const { sendVoice, sendPicture } = chat;
   const [text, setText] = useState(question.slice(0, MAX_LENGTH));
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  /** Tells the preview that another picture was chosen. */
+  const [photoKey, setPhotoKey] = useState(0);
+  const [photoProblem, setPhotoProblem] = useState<string | null>(null);
+  const filePicker = useRef<HTMLInputElement>(null);
   const voice = useVoice({
     openLive: chat.openLive,
     transcribe: chat.transcribe,
@@ -88,9 +96,27 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
 
   function submit() {
     const message = text.trim();
-    if (!message || busy || speaking) return;
+    if ((!message && !photo) || busy || speaking) return;
+    if (photo && message.length > MAX_CAPTION) {
+      setPhotoProblem(`With a picture, write ${MAX_CAPTION} characters at most.`);
+      return;
+    }
     setText('');
-    void send(message);
+    setPhoto(null);
+    setPhotoProblem(null);
+    void (photo ? sendPicture(photo, message) : send(message));
+  }
+
+  async function choosePicture(file: File | undefined) {
+    if (!file) return;
+    setPhotoProblem(null);
+    try {
+      setPhoto(await shrinkPicture(file));
+      setPhotoKey((key) => key + 1);
+      input.current?.focus();
+    } catch {
+      setPhotoProblem('This file is no picture that the browser can read.');
+    }
   }
 
   /** Enter sends, but not while a word is still being put together, as in Bengali or Chinese. */
@@ -149,12 +175,21 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
             key={message.id}
             message={message}
             player={
-              message.voice && (
+              message.voice ? (
                 <VoicePlayer
                   load={() =>
                     message.sound ? Promise.resolve(message.sound) : chat.loadVoice(message.id)
                   }
                 />
+              ) : (
+                message.picture && (
+                  <PictureView
+                    alt="Your picture"
+                    load={() =>
+                      message.photo ? Promise.resolve(message.photo) : chat.loadPicture(message.id)
+                    }
+                  />
+                )
               )
             }
           >
@@ -168,7 +203,9 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
                   onClick={() =>
                     void (message.sound
                       ? sendVoice(message.sound, message.language, message.id)
-                      : send(message.text, message.id))
+                      : message.photo
+                        ? sendPicture(message.photo, message.text, message.id)
+                        : send(message.text, message.id))
                   }
                 >
                   Send again
@@ -195,6 +232,24 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
               {voice.problem}
             </p>
           )}
+          {photoProblem && (
+            <p className="problem voice-problem" role="alert">
+              {photoProblem}
+            </p>
+          )}
+          {photo && !speaking && (
+            <div className="photo-ready">
+              <PictureView
+                key={photoKey}
+                alt="The picture you will send"
+                load={() => Promise.resolve(photo)}
+              />
+              <span>Ask something about it, or just send it.</span>
+              <button type="button" aria-label="Remove the picture" onClick={() => setPhoto(null)}>
+                <Icon path="M5 5l10 10M15 5L5 15" />
+              </button>
+            </div>
+          )}
           <form
             className="composer"
             data-speaking={speaking}
@@ -214,6 +269,31 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
               onChange={(event) => setText(event.target.value)}
               onKeyDown={onKeyDown}
             />
+            {!speaking && (
+              <>
+                <input
+                  ref={filePicker}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  aria-label="Picture"
+                  onChange={(event) => {
+                    void choosePicture(event.target.files?.[0]);
+                    // The same picture can be chosen again after it was removed.
+                    event.target.value = '';
+                  }}
+                />
+                <button
+                  type="button"
+                  className="mic"
+                  aria-label="Send a picture"
+                  title="Picture"
+                  onClick={() => filePicker.current?.click()}
+                >
+                  <Icon path="M3 6.5h3.2L7.6 4.5h4.8l1.4 2H17v9H3ZM10 13.4a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4Z" />
+                </button>
+              </>
+            )}
             {!speaking && canRecord() && (
               <button
                 type="button"
@@ -250,9 +330,11 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
           <p className="chat-note">
             {speaking
               ? 'Google turns your voice into text, so say nothing private. A voice message is deleted after 30 days.'
-              : chat.withPerson
-                ? 'A person from the team reads this chat, and the answer appears here.'
-                : 'An AI answers and can be wrong. Google processes the messages, so share nothing private.'}
+              : photo
+                ? 'Google describes your picture to the AI, so show nothing private. It is deleted after 30 days.'
+                : chat.withPerson
+                  ? 'A person from the team reads this chat, and the answer appears here.'
+                  : 'An AI answers and can be wrong. Google processes the messages, so share nothing private.'}
           </p>
         </>
       )}

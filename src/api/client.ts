@@ -79,6 +79,8 @@ type Options = {
   /** A file is sent as it is. Anything else becomes JSON. */
   body?: unknown;
   accessToken?: string;
+  /** What a customer wrote with a picture. The body is the picture itself. */
+  caption?: string;
 };
 
 /** The API is served under this site's own address, so the login cookie works in every browser. */
@@ -89,6 +91,9 @@ export async function callApi<T>(path: string, options: Options = {}): Promise<T
   if (input !== undefined)
     headers.set('Content-Type', isFile ? 'application/octet-stream' : 'application/json');
   if (options.accessToken) headers.set('Authorization', `Bearer ${options.accessToken}`);
+
+  // A header holds only Latin letters.
+  if (options.caption) headers.set('X-Caption', encodeURIComponent(options.caption));
 
   let response: Response;
   let body: unknown;
@@ -110,8 +115,8 @@ export async function callApi<T>(path: string, options: Options = {}): Promise<T
 
 function readBody(response: Response): Promise<unknown> {
   if (response.status === 204) return Promise.resolve(undefined);
-  const isAudio = response.headers.get('Content-Type')?.startsWith('audio/');
-  return isAudio ? response.blob() : response.json();
+  const isFile = /^(audio|image)\//.test(response.headers.get('Content-Type') ?? '');
+  return isFile ? response.blob() : response.json();
 }
 
 function isErrorBody(body: unknown): body is ErrorBody {

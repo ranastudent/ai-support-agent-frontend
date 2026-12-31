@@ -286,6 +286,11 @@
   margin: auto;
 }
 
+/* The camera and the microphone stand close, so that the text keeps its room on a phone. */
+.composer .mic + .mic {
+  margin-left: -0.25rem;
+}
+
 .voice-problem {
   margin: 0;
   padding: 0.5rem 1rem 0;
@@ -521,4 +526,69 @@
 .rating p {
   margin: 0;
   font-size: 0.9375rem;
+}
+
+.picture {
+  display: block;
+  margin-bottom: 0.375rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  max-height: 16rem;
+  object-fit: cover;
+  animation: develop 0.6s ease-out;
+}
+
+/* A photo that develops in its tray. */
+@keyframes develop {
+  from {
+    filter: blur(0.5rem) sepia(1) brightness(1.6);
+  }
+}
+
+.picture-loading {
+  width: 12rem;
+  height: 9rem;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.photo-ready {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0.75rem;
+  padding: 0.5rem;
+  font-size: 0.9375rem;
+  background: var(--page);
+  border: 1.5px dashed var(--chat);
+  border-radius: 0.75rem;
+  animation: pop 0.2s ease-out;
+}
+
+.photo-ready .picture {
+  flex: none;
+  margin: 0;
+}
+
+.photo-ready .picture,
+.photo-ready img {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.photo-ready span {
+  flex: 1;
+}
+
+.photo-ready button {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
 }
