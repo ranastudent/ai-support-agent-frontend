@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="conversations"
+        android:shortcutShortLabel="@string/conversations">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://ai-support-agent-web.onrender.com/dashboard/conversations"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetPackage="io.github.ranastudent.aisupportagent" />
+    </shortcut>
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="tickets"
+        android:shortcutShortLabel="@string/tickets">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://ai-support-agent-web.onrender.com/dashboard/tickets"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetPackage="io.github.ranastudent.aisupportagent" />
+    </shortcut>
+</shortcuts>
