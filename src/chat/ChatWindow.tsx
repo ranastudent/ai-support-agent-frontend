@@ -8,8 +8,9 @@ import { Icon } from '../ui/Icon';
 import { chatColors } from './look';
 import { joinWords } from './live';
 import { canRecord } from './recorder';
+import { Rating } from './Rating';
 import { RecorderBar } from './RecorderBar';
-import { useChat } from './useChat';
+import { useChat, type ShownMessage } from './useChat';
 import { useVoice } from './useVoice';
 import { VoicePlayer } from './VoicePlayer';
 
@@ -180,6 +181,7 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
           </Bubble>
         ))}
         {busy && <Typing />}
+        {!busy && canBeRated(messages) && <Rating stars={chat.stars} onRate={chat.rate} />}
       </ul>
       {look && (
         <>
@@ -251,4 +253,11 @@ export function ChatWindow({ widgetKey, question = '', onClose }: Props) {
       )}
     </main>
   );
+}
+
+/** Once the customer got something, and no form is waiting for them. */
+function canBeRated(messages: ShownMessage[]): boolean {
+  const last = messages.at(-1);
+  if (!last || last.form || last.problem) return false;
+  return messages.some(({ role, outcome }) => role === 'team' || outcome === 'answered');
 }
