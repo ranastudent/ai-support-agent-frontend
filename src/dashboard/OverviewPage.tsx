@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import type { ConversationList, DocumentInfo, OrderInfo, TicketList } from '../api/client';
 import { useLoad } from '../auth/useLoad';
+import { InstallApp } from '../pwa/InstallApp';
 import { ConnectGoogle } from './ConnectGoogle';
 
 const count = (number: number, one: string, many: string) =>
@@ -17,6 +18,7 @@ export function OverviewPage() {
     <>
       <title>Overview · AI Support Agent</title>
       <h1>Overview</h1>
+      <InstallApp />
       <ConnectGoogle />
       <ol className="steps">
         <li>

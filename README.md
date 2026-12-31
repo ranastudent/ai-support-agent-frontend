@@ -53,6 +53,7 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 - The chat continues after a page reload for 24 hours. A browser that forbids storage inside a frame starts a new chat instead.
 - A customer can speak Bengali or English instead of typing. Each word appears in the text box while they speak: the browser sends the sound straight to Google with a key that works once (`src/chat/live.ts`). The recording can also be sent as a voice message, and it corrects the live words at the end, because they sometimes miss the last one. The microphone needs HTTPS and a browser with `MediaRecorder`.
 - The free server sleeps. `embed.js` wakes it as soon as the website opens, and the chat counts down the seconds and opens by itself.
+- The dashboard can be installed on a phone (`src/pwa`). The build writes `sw.js` with the names of all files that the dashboard needs, so the app opens without internet. Answers of the API are never kept on the device.
 - `/shop.html` is the page of an invented tea shop with a live chat. Its business is created by `npm run demo` in the backend repo.
 - The website can suggest a question: `document.dispatchEvent(new CustomEvent('ai-support-agent:ask', { detail: 'Do you deliver?' }))` opens the chat with the text in the box. The visitor decides whether to send it.
 - `/try.html` is a plain page for trying the chat before it goes on a real website.

@@ -4,7 +4,7 @@ import { Waking } from '../ui/Waking';
 import { Bubble, Typing } from './Bubble';
 import { ChatForm } from './ChatForm';
 import './chat.css';
-import { Icon } from './Icon';
+import { Icon } from '../ui/Icon';
 import { chatColors } from './look';
 import { joinWords } from './live';
 import { canRecord } from './recorder';

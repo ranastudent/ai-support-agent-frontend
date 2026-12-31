@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { errorMessage } from '../api/client';
-import { Icon } from './Icon';
+import { Icon } from '../ui/Icon';
 import { formatSeconds } from './recorder';
 
 /** Heights of the drawn wave. It is a decoration, not the real sound. */
