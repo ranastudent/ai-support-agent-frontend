@@ -6,6 +6,7 @@ import {
   type Chat,
   type ChatMessage,
   type FormInput,
+  type Shop,
   type SentMessage,
   type SentVoice,
   type LiveSession,
@@ -212,7 +213,8 @@ export function useChat(key: string) {
       open();
     },
     /** Throws when the API refuses the form, so the form can show why. */
-    submitForm: async ({ type, body }: FormInput) => {
+    submitForm: async (input: FormInput) => {
+      const { type, body } = input;
       if (state.phase !== 'open') return;
       const mine = current.current;
       const sent = await callApi<SentMessage>(`/chat/${type}`, {
@@ -221,10 +223,15 @@ export function useChat(key: string) {
         accessToken: state.token,
       });
       if (mine !== current.current) return;
-      const text = type === 'order' ? body.orderNumber : body.message;
+      const text =
+        type === 'order' ? body.orderNumber : type === 'ticket' ? body.message : input.text;
       const answer = readAnswer(sent);
       setMessages((shown) => [...shown, fromCustomer(text), ...answer]);
     },
+    loadShop: () =>
+      callApi<Shop>('/chat/shop', {
+        accessToken: state.phase === 'open' ? state.token : undefined,
+      }),
     /** `failedId` is the message that is sent again. */
     send: (text: string, failedId?: string) => {
       const question = fromCustomer(text);

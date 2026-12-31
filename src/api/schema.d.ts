@@ -366,6 +366,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the state of an order, or the day it arrives */
+        patch: operations["changeOrder"];
+        trace?: never;
+    };
+    "/api/v1/shop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Products, delivery, and whether customers can order in the chat */
+        get: operations["getShop"];
+        /** Turn orders in the chat on or off, and set the delivery */
+        put: operations["saveShopSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a product */
+        post: operations["addProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a product */
+        put: operations["changeProduct"];
+        post?: never;
+        /** Delete a product. Orders stay as they are. */
+        delete: operations["deleteProduct"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teaching": {
         parameters: {
             query?: never;
@@ -685,6 +755,40 @@ export interface paths {
         /** Give the chat 1 to 5 stars, or change them */
         put: operations["rateChat"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/shop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a customer can order in this chat */
+        get: operations["getChatShop"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/purchase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Order products, and pay in cash on delivery */
+        post: operations["purchase"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1922,8 +2026,8 @@ export interface operations {
                             /** @description A form to show below the message */
                             form: {
                                 /** @enum {string} */
-                                type: "order" | "ticket";
-                                /** @description An order number, or a message to the team */
+                                type: "order" | "ticket" | "purchase";
+                                /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
                                 value: string | null;
                             } | null;
                             sources: {
@@ -2100,8 +2204,8 @@ export interface operations {
                         /** @description A form to show below the message */
                         form: {
                             /** @enum {string} */
-                            type: "order" | "ticket";
-                            /** @description An order number, or a message to the team */
+                            type: "order" | "ticket" | "purchase";
+                            /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
                             value: string | null;
                         } | null;
                         sources: {
@@ -2443,13 +2547,18 @@ export interface operations {
                             id: string;
                             number: string;
                             customerName: string;
-                            email: string;
+                            email: string | null;
                             phone: string;
+                            address: string | null;
                             /** @enum {string} */
-                            status: "processing" | "shipped" | "delivered" | "cancelled";
+                            status: "new" | "processing" | "shipped" | "delivered" | "cancelled";
                             items: string;
+                            /** @description With the delivery */
                             totalTaka: number;
+                            deliveryTaka: number | null;
                             expectedOn: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -2494,13 +2603,18 @@ export interface operations {
                             id: string;
                             number: string;
                             customerName: string;
-                            email: string;
+                            email: string | null;
                             phone: string;
+                            address: string | null;
                             /** @enum {string} */
-                            status: "processing" | "shipped" | "delivered" | "cancelled";
+                            status: "new" | "processing" | "shipped" | "delivered" | "cancelled";
                             items: string;
+                            /** @description With the delivery */
                             totalTaka: number;
+                            deliveryTaka: number | null;
                             expectedOn: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                     };
                 };
@@ -2601,6 +2715,438 @@ export interface operations {
             };
             /** @description Not logged in */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    changeOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "new" | "processing" | "shipped" | "delivered" | "cancelled";
+                    expectedOn?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Changed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A field is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `order_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The shop */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        takesOrders: boolean;
+                        deliveryAreas: {
+                            name: string;
+                            priceTaka: number;
+                        }[];
+                        freeDeliveryFrom: number | null;
+                        products: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            priceTaka: number;
+                            inStock: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    saveShopSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Customers can order in the chat, and pay in cash */
+                    takesOrders: boolean;
+                    deliveryAreas: {
+                        name: string;
+                        priceTaka: number;
+                    }[];
+                    /** @description Delivery is free from this amount */
+                    freeDeliveryFrom: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A field is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    addProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    priceTaka: number;
+                    /** @default true */
+                    inStock?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The product */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        priceTaka: number;
+                        inStock: boolean;
+                    };
+                };
+            };
+            /** @description A field is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `product_exists`, `product_limit` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    changeProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    priceTaka: number;
+                    /** @default true */
+                    inStock?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Changed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A field is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `product_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `product_exists` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    deleteProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `product_not_found` */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3825,8 +4371,8 @@ export interface operations {
                             /** @description A form to show below the message */
                             form: {
                                 /** @enum {string} */
-                                type: "order" | "ticket";
-                                /** @description An order number, or a message to the team */
+                                type: "order" | "ticket" | "purchase";
+                                /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
                                 value: string | null;
                             } | null;
                             sources: {
@@ -3899,8 +4445,8 @@ export interface operations {
                             /** @description A form to show below the message */
                             form: {
                                 /** @enum {string} */
-                                type: "order" | "ticket";
-                                /** @description An order number, or a message to the team */
+                                type: "order" | "ticket" | "purchase";
+                                /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
                                 value: string | null;
                             } | null;
                             sources: {
@@ -4253,8 +4799,8 @@ export interface operations {
                             /** @description A form to show below the message */
                             form: {
                                 /** @enum {string} */
-                                type: "order" | "ticket";
-                                /** @description An order number, or a message to the team */
+                                type: "order" | "ticket" | "purchase";
+                                /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
                                 value: string | null;
                             } | null;
                             sources: {
@@ -4281,8 +4827,8 @@ export interface operations {
                             /** @description A form to show below the message */
                             form: {
                                 /** @enum {string} */
-                                type: "order" | "ticket";
-                                /** @description An order number, or a message to the team */
+                                type: "order" | "ticket" | "purchase";
+                                /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
                                 value: string | null;
                             } | null;
                             sources: {
@@ -4514,8 +5060,8 @@ export interface operations {
                             /** @description A form to show below the message */
                             form: {
                                 /** @enum {string} */
-                                type: "order" | "ticket";
-                                /** @description An order number, or a message to the team */
+                                type: "order" | "ticket" | "purchase";
+                                /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
                                 value: string | null;
                             } | null;
                             sources: {
@@ -4694,6 +5240,209 @@ export interface operations {
             };
         };
     };
+    getChatShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Products that are in stock, and the delivery */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        takesOrders: boolean;
+                        deliveryAreas: {
+                            name: string;
+                            priceTaka: number;
+                        }[];
+                        freeDeliveryFrom: number | null;
+                        products: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            priceTaka: number;
+                            inStock: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description `chat_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `orders_closed` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    purchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    items: {
+                        /** Format: uuid */
+                        productId: string;
+                        quantity: number;
+                    }[];
+                    area: string;
+                    name: string;
+                    phone: string;
+                    address: string;
+                    /** @description The total that the customer saw */
+                    totalTaka: number;
+                };
+            };
+        };
+        responses: {
+            /** @description The order is saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "open" | "needs_human" | "closed";
+                        /** @description Null when a person will answer */
+                        message: {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * @description `team` is a person of the business
+                             * @enum {string}
+                             */
+                            role: "customer" | "agent" | "team";
+                            text: string;
+                            outcome: ("answered" | "conversation" | "handover") | null;
+                            /** @description A form to show below the message */
+                            form: {
+                                /** @enum {string} */
+                                type: "order" | "ticket" | "purchase";
+                                /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
+                                value: string | null;
+                            } | null;
+                            sources: {
+                                document: string;
+                                page: number | null;
+                                quote: string;
+                            }[];
+                            /** @description The customer spoke this message, and the recording can be played */
+                            voice: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description A field is missing or wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `chat_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `orders_closed`, or `order_changed` when a price is not the same any more */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many messages or orders */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
     openTicket: {
         parameters: {
             query?: never;
@@ -4733,8 +5482,8 @@ export interface operations {
                             /** @description A form to show below the message */
                             form: {
                                 /** @enum {string} */
-                                type: "order" | "ticket";
-                                /** @description An order number, or a message to the team */
+                                type: "order" | "ticket" | "purchase";
+                                /** @description An order number, a message to the team, or a JSON list of `{ productId, quantity }` */
                                 value: string | null;
                             } | null;
                             sources: {

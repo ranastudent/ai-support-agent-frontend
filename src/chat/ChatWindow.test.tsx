@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChatMessage, StartedChat } from '../api/client';
+import type { ChatMessage, Shop, StartedChat } from '../api/client';
 import { resetWakeState, RETRY_EVERY_MS, SLOW_AFTER_MS } from '../api/wake';
 import { ChatWindow } from './ChatWindow';
 import { textOn } from './look';
@@ -308,6 +308,61 @@ describe('forms', () => {
     expect(screen.getByLabelText('ইমেইল বা ফোন নম্বর')).toHaveAccessibleDescription(
       'Enter a full email or phone number.',
     );
+  });
+
+  it('takes an order with the total of the shop, and shows a price that changed', async () => {
+    const shop: Shop = {
+      takesOrders: true,
+      deliveryAreas: [
+        { name: 'Dhaka', priceTaka: 60 },
+        { name: 'Elsewhere', priceTaka: 120 },
+      ],
+      freeDeliveryFrom: 1000,
+      products: [
+        { id: 'p1', name: 'Green tea', priceTaka: 350, inStock: true },
+        { id: 'p2', name: 'Clay mug', priceTaka: 500, inStock: true },
+      ],
+    };
+    const value = JSON.stringify([{ productId: 'p1', quantity: 2 }]);
+    api['POST /chat/messages'] = formMessage({ type: 'purchase', value });
+    api['GET /chat/shop'] = () => Response.json(shop);
+    await open();
+    await write('2 green tea please');
+    expect(screen.getByText('760 taka')).toBeVisible();
+    fireEvent.click(screen.getByLabelText(/Elsewhere/));
+    expect(screen.getByText('820 taka')).toBeVisible();
+    await press('One more: Green tea');
+    // From 1,000 taka the delivery is free.
+    expect(screen.getAllByText('1,050 taka')).toHaveLength(2);
+    await press('One less: Green tea');
+
+    type(screen.getByLabelText('Your name'), 'Mita');
+    type(screen.getByLabelText('Phone number'), '01000002001');
+    type(screen.getByLabelText('Full address'), 'House 1, Road 2');
+    api['POST /chat/purchase'] = () => {
+      shop.products[0]!.priceTaka = 360;
+      const error = { code: 'order_changed', message: 'A price has changed.' };
+      return Response.json({ error }, { status: 409 });
+    };
+    await press('Send the order');
+    expect(screen.getByRole('alert')).toHaveTextContent('A price has changed.');
+    expect(screen.getByText('840 taka')).toBeVisible();
+    expect(screen.getByLabelText('Full address')).toHaveValue('House 1, Road 2');
+
+    api['POST /chat/purchase'] = () =>
+      Response.json({ status: 'open', message: message({ text: 'Its number is W-1001.' }) });
+    await press('Send the order');
+    expect(calls.at(-1)?.body).toEqual({
+      items: [{ productId: 'p1', quantity: 2 }],
+      area: 'Elsewhere',
+      name: 'Mita',
+      phone: '01000002001',
+      address: 'House 1, Road 2',
+      totalTaka: 840,
+    });
+    expect(screen.getByText('Its number is W-1001.')).toBeVisible();
+    expect(screen.getByText('I order 2 x Green tea.')).toBeVisible();
+    expect(document.body).not.toHaveTextContent('01000002001');
   });
 
   it('shows only the form of the last message', async () => {
