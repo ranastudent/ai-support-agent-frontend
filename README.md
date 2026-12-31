@@ -4,10 +4,10 @@ Dashboard and chat widget for a support agent that answers customers from a busi
 
 **Status: complete.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. Customers check an order or leave a ticket through small forms that the AI does not see. The same agent answers in Telegram and Messenger. The owner answers customers in the same chat, teaches the agent what it did not know, and reads reports with the ratings of customers. A team can help: support staff and managers get their own login, and see only what their role allows.
 
-[![A recorded tour of the demo shop and the dashboard](public/tour.jpg)](https://ai-support-agent-web.onrender.com/#tour)
+[![A guide: put the agent on your website and use it every day](public/guide.jpg)](https://ai-support-agent-web.onrender.com/#tour)
 
 - Try the chat: https://ai-support-agent-web.onrender.com/shop.html
-- Watch the tour (about one minute, without sound): https://ai-support-agent-web.onrender.com/#tour
+- Watch the guide (two minutes, English voice and subtitles): from a new account to the chat on your own website, and the daily work: https://ai-support-agent-web.onrender.com/#tour
 - **Android app (APK):** https://ai-support-agent-web.onrender.com/download/ai-support-agent.apk
 - Backend: https://github.com/ranastudent/ai-support-agent-backend
 - Live site: https://ai-support-agent-web.onrender.com
@@ -76,7 +76,7 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 - The site, the dashboard and the chat have a light and a dark theme, each with its own design. The page follows the device until the person uses the switch (`src/theme/boot.js`). In the chat, `data-theme="light"` or `"dark"` in the script tag fixes one. A website with its own switch sends `new CustomEvent('ai-support-agent:theme', { detail: 'dark' })`.
 - The website can suggest a question: `document.dispatchEvent(new CustomEvent('ai-support-agent:ask', { detail: 'Do you deliver?' }))` opens the chat with the text in the box. The visitor decides whether to send it.
 - `/try.html` is a plain page for trying the chat before it goes on a real website.
-- The start page shows saved replies of the live agent. It does not ask the AI, so it works for every visitor. The tour (`public/tour.mp4`) is a recording of the live site.
+- The start page shows saved replies of the live agent. It does not ask the AI, so it works for every visitor. The guide (`public/guide.mp4`, subtitles in `public/guide.vtt`) is a recording of the live site with an invented shop. Its voice is made with the open model Kokoro (Apache 2.0).
 
 ## Deployment
 
