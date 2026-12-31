@@ -1,5 +1,6 @@
 #!/bin/sh
-# Installs the signed app on the emulator, opens it, and takes pictures.
+# Installs the signed app on the emulator, opens it, and takes pictures. Fails when the app crashes
+# or does not show the website.
 app=io.github.ranastudent.aisupportagent
 mkdir -p out
 # Skips the welcome pages of Chrome.
@@ -22,4 +23,11 @@ adb shell am start -a android.intent.action.VIEW -d https://ai-support-agent-web
 sleep 8
 adb exec-out screencap -p > out/link.png
 adb logcat -d | grep -iE "twa|digitalasset|OriginVerifier|AndroidRuntime" | tail -60 > out/logcat.txt
-exit 0
+if adb logcat -d | grep -A1 'FATAL EXCEPTION' | grep -q "$app"; then
+  echo 'The app crashed.'
+  exit 1
+fi
+grep 'ResumedActivity' out/log.txt | grep -q com.android.chrome || {
+  echo 'The app does not show the website.'
+  exit 1
+}
