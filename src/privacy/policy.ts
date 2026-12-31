@@ -32,6 +32,7 @@ export const POLICY: Record<PolicyLanguage, Policy> = {
           'your email address, and your password in a form that cannot be read back',
           'with Google login, the number of your Google account. We never see your Google password',
           'your documents as text, your products, orders and settings',
+          'the name, email address and role of each member of your team. The owner sees them, and can remove a member at any time',
           'the keys of your Telegram bot or Facebook Page, encrypted',
           'the address of your browser at its notification service, when you turn notifications on',
         ],
@@ -102,6 +103,7 @@ export const POLICY: Record<PolicyLanguage, Policy> = {
         list: [
           'আপনার ইমেইল, আর পাসওয়ার্ড এমনভাবে যা ফেরত পড়া যায় না',
           'গুগল দিয়ে লগইন করলে আপনার গুগল অ্যাকাউন্টের নম্বর। গুগলের পাসওয়ার্ড আমরা কখনো দেখি না',
+          'টিমের প্রতিটি সদস্যের নাম, ইমেইল ঠিকানা আর ভূমিকা। মালিক এগুলো দেখেন, আর যেকোনো সময় সদস্যকে বাদ দিতে পারেন',
           'আপনার ডকুমেন্টের লেখা, পণ্য, অর্ডার ও সেটিংস',
           'আপনার টেলিগ্রাম বট বা ফেসবুক পেজের চাবি, এনক্রিপ্ট করে',
           'নোটিফিকেশন চালু করলে, নোটিফিকেশন সার্ভিসে আপনার ব্রাউজারের ঠিকানা',

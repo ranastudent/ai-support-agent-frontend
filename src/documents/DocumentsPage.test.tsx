@@ -7,7 +7,15 @@ import { App } from '../App';
 import { REFRESH_EVERY_MS } from './useDocuments';
 
 const account = {
-  user: { id: 'u', email: 'a@b.c', emailVerified: true, hasGoogle: true, hasPassword: false },
+  user: {
+    id: 'u',
+    email: 'a@b.c',
+    emailVerified: true,
+    hasGoogle: true,
+    hasPassword: false,
+    name: null,
+    role: 'owner',
+  },
   business: { id: 'b', name: 'Dhaka Tea House' },
 };
 const document_ = (changes: Partial<DocumentInfo> = {}): DocumentInfo => ({

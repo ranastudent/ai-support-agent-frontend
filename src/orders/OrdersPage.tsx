@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { errorMessage, type OrderInfo } from '../api/client';
+import { useMay } from '../auth/rights';
 import { callAwake } from '../auth/session';
 import { useGuard } from '../auth/useGuard';
 import { useLoad } from '../auth/useLoad';
@@ -33,6 +34,7 @@ const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 
 
 export function OrdersPage() {
   const guard = useGuard();
+  const may = useMay();
   const [search, setSearch] = useState('');
   const query = search ? `?${new URLSearchParams({ search })}` : '';
   const list = useLoad<{ orders: OrderInfo[] }>(`/orders${query}`);
@@ -64,16 +66,19 @@ export function OrdersPage() {
         Orders from the chat arrive here. Customers can also ask where an order is, after they enter
         its number together with their phone number or email.
       </p>
-      <CsvBox
-        path="/orders"
-        what="orders"
-        hint="A new order needs Order number, Customer, Phone, Items and Total. Address, Status and Expected on are optional. For a known order, the file changes only the columns it has. In Excel, save it as CSV UTF-8."
-        onDone={reload}
-      />
+      {may('manager') && (
+        <CsvBox
+          path="/orders"
+          what="orders"
+          hint="A new order needs Order number, Customer, Phone, Items and Total. Address, Status and Expected on are optional. For a known order, the file changes only the columns it has. In Excel, save it as CSV UTF-8."
+          onDone={reload}
+        />
+      )}
       <SearchField onSearch={setSearch} />
       <LoadState loading={loading} problem={problem} onRetry={reload} />
       {orders?.length === 0 && search && <p>No order matches “{search}”.</p>}
-      {orders?.length === 0 && !search && (
+      {orders?.length === 0 && !search && !may('manager') && <p>No orders yet.</p>}
+      {orders?.length === 0 && !search && may('manager') && (
         <section className="panel">
           <h2>No orders yet</h2>
           <p>

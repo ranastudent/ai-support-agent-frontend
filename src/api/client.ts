@@ -40,6 +40,14 @@ export type ConversationList = Json<paths['/api/v1/conversations']['get']['respo
 export type ConversationDetail = Json<paths['/api/v1/conversations/{id}']['get']['responses'][200]>;
 export type SignupInput = Json<paths['/api/v1/auth/signup']['post']['requestBody']>;
 export type GoogleLoginInput = Json<paths['/api/v1/auth/google']['post']['requestBody']>;
+export type Role = Account['user']['role'];
+export type InvitationInfo = Json<paths['/api/v1/auth/invitation']['post']['responses'][200]>;
+export type JoinInput = Json<paths['/api/v1/auth/join']['post']['requestBody']>;
+export type GoogleJoinInput = Json<paths['/api/v1/auth/google/join']['post']['requestBody']>;
+export type Team = Json<paths['/api/v1/team']['get']['responses'][200]>;
+export type InviteInput = Json<paths['/api/v1/team/invitations']['post']['requestBody']>;
+export type NewInvitation = Json<paths['/api/v1/team/invitations']['post']['responses'][201]>;
+export type MemberRole = InviteInput['role'];
 export type DeleteBusinessInput = Json<paths['/api/v1/business']['delete']['requestBody']>;
 export type LoginInput = Json<paths['/api/v1/auth/login']['post']['requestBody']>;
 

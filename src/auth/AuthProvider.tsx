@@ -34,6 +34,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logIn: async (input) => setState({ phase: 'loggedIn', account: await session.logIn(input) }),
       logInWithGoogle: async (input) =>
         setState({ phase: 'loggedIn', account: await session.logInWithGoogle(input) }),
+      join: async (input) => setState({ phase: 'loggedIn', account: await session.join(input) }),
+      joinWithGoogle: async (input) =>
+        setState({ phase: 'loggedIn', account: await session.joinWithGoogle(input) }),
       linkGoogle: async (credential) => {
         try {
           setState({ phase: 'loggedIn', account: await session.linkGoogle(credential) });
