@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Support Agent</string>
+    <string name="launcher_name">Support Agent</string>
+    <string name="launch_url">https://ai-support-agent-web.onrender.com/dashboard</string>
+    <string name="asset_statements">
+        [{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://ai-support-agent-web.onrender.com\" } }]
+    </string>
+    <string name="conversations">Conversations</string>
+    <string name="tickets">Tickets</string>
+</resources>
