@@ -1,0 +1,22 @@
+    versionName=113.0.5672.136
+  io.github.ranastudent.aisupportagent:
+    ID: 89a2ea47-780a-41b5-93e5-72781b4a3dc4
+    Signatures: [7D:F2:D1:C6:2A:9D:91:6A:DE:90:AB:84:B7:5C:2B:5F:07:7C:C9:1D:02:BF:FA:B9:98:FC:60:F1:DF:D3:56:63]
+    Domain verification state:
+      ai-support-agent-web.onrender.com: verified
+  bash arg: -p
+  bash arg: io.github.ranastudent.aisupportagent
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, io.github.ranastudent.aisupportagent, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "io.github.ranastudent.aisupportagent"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="io.github.ranastudent.aisupportagent"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=98ms (0ms mobile, 0ms wifi, 98ms not connected)
+    topResumedActivity=ActivityRecord{2a6c20a u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t8}

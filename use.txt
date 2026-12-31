@@ -1,0 +1,18 @@
+ok: no address bar
+ok: "Create an account" can be pressed
+ok: the field "Business name" is there
+ok: "Business name" holds what was typed
+ok: the field "Email" is there
+ok: "Email" holds what was typed
+ok: the field "Password" is there
+ok: "Password" holds what was typed
+ok: "Create account" can be pressed
+ok: the dashboard opens
+ok: "More" can be pressed
+ok: "Teach" can be pressed
+ok: the field "Question" is there
+ok: "Question" holds what was typed
+ok: the field "Answer" is there
+ok: "Answer" holds what was typed
+ok: "Teach the agent" can be pressed
+ok: the answer is saved and ready
