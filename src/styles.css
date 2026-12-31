@@ -697,3 +697,18 @@ form > .problem {
   background: var(--page);
   border-left: 4px solid var(--marker);
 }
+
+.stars {
+  letter-spacing: 0.05em;
+  color: light-dark(#a86a00, #ffce4f);
+  white-space: nowrap;
+}
+
+.stars i {
+  font-style: normal;
+  color: var(--line);
+}
+
+.rated {
+  margin: 0.5rem 0 0;
+}
