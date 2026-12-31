@@ -6,6 +6,7 @@ import type {
   ConversationDetail,
   ConversationList,
   OrderInfo,
+  Report,
   Teaching,
   TicketList,
   Usage,
@@ -31,6 +32,8 @@ const row = {
   channel: 'web',
   status: 'needs_human',
   agentPaused: false,
+  rating: null,
+  ratingComment: null,
   lastMessageAt: at,
 } as const;
 const inbox = (changes: Partial<ConversationList> = {}): ConversationList => ({
@@ -518,5 +521,55 @@ describe('teach page', () => {
     expect(calls.filter(({ call }) => call.startsWith('DELETE'))).toHaveLength(1);
     await press('Yes, delete it');
     expect(calls.some(({ call }) => call === 'DELETE /teaching/answers/t1')).toBe(true);
+  });
+});
+
+describe('reports page', () => {
+  const period = {
+    conversations: 8,
+    withoutPerson: 6,
+    tickets: 1,
+    ratings: 2,
+    averageRating: 3.5,
+  };
+  const report: Report = {
+    current: period,
+    previous: { ...period, conversations: 0, withoutPerson: 0, ratings: 0, averageRating: null },
+    stars: [0, 1, 0, 0, 1],
+    hours: Array.from({ length: 24 }, (_, hour) => (hour === 20 ? 12 : 0)),
+    channels: [{ channel: 'telegram', conversations: 8 }],
+    poor: [{ conversationId: 'c1', stars: 2, comment: 'Too slow', ratedAt: at }],
+  };
+  const path = `/report?${new URLSearchParams({
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  })}`;
+
+  it('shows the numbers, and the chats that went badly', async () => {
+    api[`GET ${path}`] = () => Response.json(report);
+    await open('/dashboard/reports');
+    expect(screen.getByText('75%')).toBeVisible();
+    expect(screen.getByText('3.5')).toBeVisible();
+    expect(screen.getByRole('button', { name: /: 12 messages$/ })).toBeVisible();
+    expect(screen.getByText('Telegram')).toBeVisible();
+    const poor = screen.getByText('Too slow').closest('li')!;
+    expect(within(poor).getByRole('img', { name: '2 of 5 stars' })).toBeVisible();
+    expect(within(poor).getByRole('link')).toHaveAttribute('href', '/dashboard/conversations/c1');
+  });
+
+  it('is calm when there is nothing to report', async () => {
+    const none = { ...report.previous, tickets: 0 };
+    api[`GET ${path}`] = () =>
+      Response.json({
+        current: none,
+        previous: none,
+        stars: [0, 0, 0, 0, 0],
+        hours: Array(24).fill(0),
+        channels: [],
+        poor: [],
+      });
+    await open('/dashboard/reports');
+    expect(screen.getByText(/Nobody has rated a chat yet/)).toBeVisible();
+    expect(screen.getByText('No messages yet.')).toBeVisible();
+    expect(screen.queryByText('Chats to look at')).toBeNull();
   });
 });

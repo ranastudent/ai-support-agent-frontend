@@ -349,6 +349,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How well the agent works, with the ratings of customers */
+        get: operations["getReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teaching": {
         parameters: {
             query?: never;
@@ -651,6 +668,23 @@ export interface paths {
         put?: never;
         /** Show an order to the customer who placed it */
         post: operations["checkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Give the chat 1 to 5 stars, or change them */
+        put: operations["rateChat"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1790,6 +1824,9 @@ export interface operations {
                             status: "open" | "needs_human" | "closed";
                             /** @description A person has taken over, so the agent does not answer */
                             agentPaused: boolean;
+                            /** @description From 1 to 5 stars, given by the customer */
+                            rating: number | null;
+                            ratingComment: string | null;
                             /** Format: date-time */
                             lastMessageAt: string;
                             /** Format: date-time */
@@ -1865,6 +1902,9 @@ export interface operations {
                         status: "open" | "needs_human" | "closed";
                         /** @description A person has taken over, so the agent does not answer */
                         agentPaused: boolean;
+                        /** @description From 1 to 5 stars, given by the customer */
+                        rating: number | null;
+                        ratingComment: string | null;
                         /** Format: date-time */
                         lastMessageAt: string;
                         /** Format: date-time */
@@ -2462,6 +2502,100 @@ export interface operations {
                             totalTaka: number;
                             expectedOn: string | null;
                         }[];
+                    };
+                };
+            };
+            /** @description Not logged in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getReport: {
+        parameters: {
+            query?: {
+                /** @description For the busy hours, such as `Asia/Dhaka`. The default is `UTC`. */
+                timeZone?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The last 30 days, and the 30 days before */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The last 30 days */
+                        current: {
+                            conversations: number;
+                            /** @description The agent handled these alone */
+                            withoutPerson: number;
+                            tickets: number;
+                            ratings: number;
+                            averageRating: number | null;
+                        };
+                        /** @description The 30 days before */
+                        previous: {
+                            conversations: number;
+                            /** @description The agent handled these alone */
+                            withoutPerson: number;
+                            tickets: number;
+                            ratings: number;
+                            averageRating: number | null;
+                        };
+                        /** @description How many ratings had 1 star, 2 stars, and so on */
+                        stars: number[];
+                        /** @description Messages of customers in each hour of the day */
+                        hours: number[];
+                        channels: {
+                            /** @enum {string} */
+                            channel: "web" | "telegram" | "messenger";
+                            conversations: number;
+                        }[];
+                        /** @description The newest ratings with 1 to 3 stars, at most 10 */
+                        poor: {
+                            /** Format: uuid */
+                            conversationId: string;
+                            stars: number;
+                            comment: string | null;
+                            /** Format: date-time */
+                            ratedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description This time zone does not exist */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
                     };
                 };
             };
@@ -3676,6 +3810,8 @@ export interface operations {
                         status: "open" | "needs_human" | "closed";
                         /** @description A person has taken over, so the agent does not answer */
                         agentPaused: boolean;
+                        /** @description From 1 to 5 stars, given by the customer */
+                        rating: number | null;
                         messages: {
                             /** Format: uuid */
                             id: string;
@@ -4447,6 +4583,99 @@ export interface operations {
                 };
             };
             /** @description Too many attempts */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    rateChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    stars: number;
+                    comment?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A field is missing or wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `chat_expired` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description `conversation_not_found`: nothing was written yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            code: string;
+                            message: string;
+                            fields?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many messages */
             429: {
                 headers: {
                     [name: string]: unknown;

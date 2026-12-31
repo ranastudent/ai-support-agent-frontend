@@ -57,7 +57,7 @@ function readWebsite(): string | undefined {
   return URL.parse(document.referrer)?.origin;
 }
 
-const EMPTY: Chat = { status: 'open', agentPaused: false, messages: [] };
+const EMPTY: Chat = { status: 'open', agentPaused: false, rating: null, messages: [] };
 
 async function openChat(key: string) {
   await wakeServer();
@@ -99,6 +99,7 @@ export function useChat(key: string) {
   const [state, setState] = useState<State>({ phase: 'opening' });
   const [messages, setMessages] = useState<ShownMessage[]>([]);
   const [busy, setBusy] = useState(false);
+  const [stars, setStars] = useState<number | null>(null);
   const [round, setRound] = useState(0);
   /** Who answers the next message. */
   const [{ status, agentPaused }, setMode] = useState<Pick<Chat, 'status' | 'agentPaused'>>(EMPTY);
@@ -108,9 +109,10 @@ export function useChat(key: string) {
   useEffect(() => {
     const mine = ++current.current;
     openChat(key).then(
-      ({ look, token, messages: earlier, ...mode }) => {
+      ({ look, token, messages: earlier, rating, ...mode }) => {
         if (mine !== current.current) return;
         setMessages(earlier);
+        setStars(rating);
         setMode(mode);
         setState({ phase: 'open', token, look });
       },
@@ -156,6 +158,7 @@ export function useChat(key: string) {
     setState({ phase: 'opening' });
     setMessages([]);
     setMode(EMPTY);
+    setStars(null);
     setBusy(false);
     setRound((value) => value + 1);
   }
@@ -192,6 +195,17 @@ export function useChat(key: string) {
     /** A person answers in place of the agent. */
     withPerson: agentPaused,
     busy,
+    /** What the customer thinks of the chat, from 1 to 5. */
+    stars,
+    rate: async (value: number, comment?: string) => {
+      if (state.phase !== 'open') return;
+      setStars(value);
+      await callApi('/chat/rating', {
+        method: 'PUT',
+        body: { stars: value, comment },
+        accessToken: state.token,
+      });
+    },
     tryAgain: open,
     startNew: () => {
       saveToken(key, null);
