@@ -2,7 +2,7 @@
 
 Dashboard and chat widget for a support agent that answers customers from a business's own documents.
 
-**Status: complete.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. Customers check an order or leave a ticket through small forms that the AI does not see. The same agent answers in Telegram and Messenger. The owner answers customers in the same chat, teaches the agent what it did not know, and reads reports with the ratings of customers.
+**Status: complete.** A business signs up, uploads documents, and puts a chat on its website with one script tag. The chat answers from the documents and shows the quote behind each answer. Customers check an order or leave a ticket through small forms that the AI does not see. The same agent answers in Telegram and Messenger. The owner answers customers in the same chat, teaches the agent what it did not know, and reads reports with the ratings of customers. A team can help: support staff and managers get their own login, and see only what their role allows.
 
 [![A recorded tour of the demo shop and the dashboard](public/tour.jpg)](https://ai-support-agent-web.onrender.com/#tour)
 
@@ -68,6 +68,9 @@ You need Node.js 24 and the backend running at http://localhost:4000.
 - A customer can order in the chat and pay in cash on delivery. Telegram and Messenger cannot show a form, so their customers fill in the same one at `/order.html`.
 - The free server sleeps. `embed.js` wakes it as soon as the website opens, and the chat counts down the seconds and opens by itself.
 - The owner can answer a customer in the chat. Both sides look for new messages every few seconds while the page is visible (`src/ui/usePolling.ts`), because the free server cannot keep connections open.
+- Orders and products come in and go out as CSV files. The page shows what would change before anything is saved (`src/csv`).
+- The owner invites a person with a link that works once (`src/team`). The secret is after the `#` of the address, so no server log holds it. The dashboard hides what a role may not do, and the API refuses it.
+- `/privacy` says in English and Bengali what is stored, and how to delete it. An owner downloads or deletes everything on the page "Your data".
 - The dashboard can be installed on a phone (`src/pwa`). The build writes `sw.js` with the names of all files that the dashboard needs, so the app opens without internet. Answers of the API are never kept on the device.
 - `/shop.html` is the page of an invented tea shop with a live chat. Its business is created by `npm run demo` in the backend repo.
 - The website can suggest a question: `document.dispatchEvent(new CustomEvent('ai-support-agent:ask', { detail: 'Do you deliver?' }))` opens the chat with the text in the box. The visitor decides whether to send it.
