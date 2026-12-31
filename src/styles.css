@@ -16,6 +16,30 @@
   padding: clamp(1.5rem, 6vw, 4rem) 1.25rem;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+a.brand {
+  color: inherit;
+  text-decoration: none;
+}
+
+.plain-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 0;
+}
+
 .narrow {
   max-width: 26rem;
 }
@@ -321,7 +345,7 @@ form > .problem {
     background: var(--surface);
     border: 1.5px solid var(--line);
     border-radius: var(--radius);
-    box-shadow: 0 0.75rem 2.5rem rgb(20 8 50 / 0.3);
+    box-shadow: 0 0.75rem 2.5rem rgb(8 3 26 / 0.45);
   }
 
   .more-pages[data-open='true'] {

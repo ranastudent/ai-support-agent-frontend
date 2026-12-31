@@ -80,7 +80,7 @@
   padding: 0.625rem 0.875rem;
   overflow-wrap: anywhere;
   white-space: pre-line;
-  background: var(--page);
+  background: light-dark(var(--page), #30225f);
   border-radius: 1.125rem 1.125rem 1.125rem 0.25rem;
   animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
 }
@@ -93,7 +93,7 @@
 }
 
 .bubble[data-role='team'] {
-  background: color-mix(in srgb, var(--good) 14%, var(--page));
+  background: color-mix(in srgb, var(--good) 14%, light-dark(var(--page), #30225f));
 }
 
 .writer {
@@ -288,7 +288,8 @@
 .composer .mic {
   min-width: 2.75rem;
   padding: 0.375rem;
-  color: var(--chat);
+  /* A dark brand color would vanish on the dark theme. */
+  color: light-dark(var(--chat), color-mix(in oklab, var(--chat), white 50%));
   background: transparent;
 }
 

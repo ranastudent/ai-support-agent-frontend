@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 import { App } from './App';
 import { prepareApp } from './pwa/install';
 import './styles.css';
+import './theme/night.css';
 
 prepareApp();
 
