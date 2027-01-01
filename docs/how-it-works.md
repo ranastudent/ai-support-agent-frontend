@@ -8,6 +8,7 @@
 - The key is public. The owner can limit the chat to certain websites on the "Chat widget" page.
 - The chat continues after a page reload for 24 hours. A browser that forbids storage inside a frame starts a new chat instead.
 - The free server sleeps. `embed.js` wakes it as soon as the website opens, and the chat says that this is a free version, counts the seconds and opens by itself.
+- The site and the dashboard ring the same alarm when they open (`src/wake`). While the server sleeps, a tiger cub sleeps next to an alarm clock with a countdown of 60 seconds. It wakes up with the server, and the page behind it loads its data without a reload.
 - `/shop.html` is the page of an invented tea shop with a live chat. Its business is created by `npm run demo` in the backend repo.
 - The website can suggest a question: `document.dispatchEvent(new CustomEvent('ai-support-agent:ask', { detail: 'Do you deliver?' }))` opens the chat with the text in the box. The visitor decides whether to send it.
 - `/try.html` is a plain page for trying the chat before it goes on a real website.
