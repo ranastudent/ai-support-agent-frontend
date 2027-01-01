@@ -1,0 +1,474 @@
+.wake-scene {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 1rem;
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--page);
+  border: 0;
+  animation: wake-in 0.35s ease-out;
+}
+
+.wake-scene[open] {
+  display: grid;
+}
+
+.wake-scene[data-phase='awake'] {
+  animation: wake-out 0.45s 2.15s ease-in forwards;
+}
+
+.wake-body {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  width: min(34rem, 100%);
+  margin: auto;
+  text-align: center;
+}
+
+.wake-body h2 {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.625rem, 6vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.wake-body p {
+  margin: 0;
+}
+
+.wake-left {
+  font-size: 1.125rem;
+}
+
+.wake-left strong {
+  display: inline-block;
+  min-width: 2.25ch;
+  padding: 0 0.25rem;
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-marker);
+  background: var(--marker);
+  border-radius: 0.375rem;
+}
+
+.wake-why {
+  color: var(--muted);
+}
+
+/* The picture stays where it is when the cub wakes up. */
+[data-phase='awake'] :is(.wake-why, .wake-skip) {
+  visibility: hidden;
+}
+
+.wake-small {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.375rem 1rem 0.375rem 0.375rem;
+  box-shadow: 0 8px 24px rgb(34 16 71 / 0.25);
+}
+
+.wake-small .cub {
+  width: 6rem;
+  border-radius: 0.625rem;
+}
+
+/* The phone dashboard has its navigation at the bottom. */
+@media (max-width: 60rem) {
+  .wake-small {
+    bottom: 5.5rem;
+  }
+}
+
+/* The picture --------------------------------------------------------------- */
+
+.cub {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cub :is(rect, path, circle, ellipse) {
+  transition:
+    fill 1s,
+    opacity 0.5s;
+}
+
+.cub .wall {
+  fill: #2a1a5e;
+}
+.cub .floor {
+  fill: #1d1145;
+}
+.cub .cub-sky {
+  fill: #0d0730;
+}
+.cub .window {
+  fill: none;
+  stroke: #7a5fc4;
+  stroke-width: 7;
+}
+.cub .stars {
+  fill: #fff3cf;
+  animation: cub-twinkle 2.4s ease-in-out infinite alternate;
+}
+.cub .cub-moon {
+  fill: #ffe9a8;
+}
+.cub .cub-sun {
+  fill: #ffc42e;
+  transform: translateY(80px);
+  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.cub .shade {
+  fill: #0000002e;
+}
+.cub .mat {
+  fill: #19b5ae;
+}
+.cub .fur {
+  fill: #f79a2b;
+}
+.cub :is(.belly, .muzzle) {
+  fill: #fff1da;
+}
+.cub .ear-in {
+  fill: #ffb9a0;
+}
+.cub .cheek {
+  fill: #ff7f6e;
+  opacity: 0.55;
+}
+.cub :is(.nose, .eye) {
+  fill: #33150b;
+}
+.cub .eye-light {
+  fill: #fff;
+}
+.cub :is(.stripe, .toes, .eyes-shut, .mouth-asleep) {
+  fill: none;
+  stroke: #33150b;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.cub :is(.toes, .mouth-asleep) {
+  stroke-width: 3.5;
+}
+.cub .toes {
+  opacity: 0.55;
+}
+.cub .mouth-awake {
+  fill: #a3243b;
+  stroke: #33150b;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+.cub .tail path {
+  fill: none;
+  stroke: #f79a2b;
+  stroke-width: 17;
+  stroke-linecap: round;
+}
+.cub .tail .tail-tip {
+  stroke: #33150b;
+}
+.cub .tail {
+  transform-origin: 388px 306px;
+  animation: cub-tail 3.2s ease-in-out infinite alternate;
+}
+.cub .quilt-cloth {
+  fill: #d81e78;
+}
+.cub .stitch {
+  fill: none;
+  stroke: #ffd9ea;
+  stroke-width: 3;
+  stroke-dasharray: 9 7;
+}
+.cub .flower {
+  fill: #ffc42e;
+}
+.cub .letters {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 700;
+  fill: #ffe9a8;
+}
+.cub .letters text {
+  animation: cub-letter 3s ease-in-out infinite;
+}
+.cub .letters text:nth-child(2) {
+  font-size: 38px;
+  animation-delay: 0.5s;
+}
+.cub .letters text:nth-child(3) {
+  font-size: 48px;
+  animation-delay: 1s;
+}
+
+/* Asleep: the head lies on the paws, and the quilt goes up and down with the breath. */
+.cub .quilt {
+  transform-origin: 276px 318px;
+  animation: cub-breath 3s ease-in-out infinite;
+  transition:
+    transform 0.9s,
+    opacity 0.6s;
+}
+.cub .head {
+  transform: translateY(20px) rotate(-4deg);
+  transform-origin: 240px 280px;
+  transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.cub .torso {
+  transform: scaleY(0.3);
+  transform-origin: 240px 312px;
+  transition: transform 0.8s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.cub .ear-left {
+  transform-origin: 190px 188px;
+  animation: cub-ear 4s infinite;
+}
+.cub :is(.eyes-open, .eye-peek, .mouth-awake, .wave) {
+  opacity: 0;
+}
+
+/* The alarm clock ----------------------------------------------------------- */
+
+.cub .stool {
+  fill: #8c5a2e;
+}
+.cub :is(.stool-legs, .clock-legs, .hammer, .noise path) {
+  fill: none;
+  stroke: #8c5a2e;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.cub :is(.clock-legs, .hammer) {
+  stroke: #ffc42e;
+  stroke-width: 7;
+}
+.cub .bell {
+  fill: #ffc42e;
+}
+.cub .clock-case {
+  fill: #ff4f9e;
+}
+.cub .clock-face {
+  fill: #fff;
+}
+.cub .clock-text {
+  font-family: var(--display);
+  font-size: 38px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  fill: #221047;
+}
+.cub .clock-hands {
+  fill: none;
+  stroke: #221047;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.cub .clock {
+  transform-origin: 442px 250px;
+  animation: cub-ring 1.8s linear infinite;
+}
+.cub .noise path {
+  stroke: #ffe9a8;
+  stroke-width: 4;
+  animation: cub-noise 1.8s infinite;
+}
+
+/* The countdown is over: one eye opens now and then, and the clock does not stop. */
+[data-phase='soon'] .cub .clock {
+  animation-duration: 0.9s;
+}
+[data-phase='soon'] .cub .eye-peek {
+  animation: cub-peek 3.2s infinite;
+}
+[data-phase='soon'] .cub .lid-right {
+  animation: cub-peek 3.2s infinite reverse;
+  opacity: 0;
+}
+
+/* Awake --------------------------------------------------------------------- */
+
+[data-phase='awake'] .cub .wall {
+  fill: #ffe2a6;
+}
+[data-phase='awake'] .cub .floor {
+  fill: #f3b768;
+}
+[data-phase='awake'] .cub .cub-sky {
+  fill: #8fdcf2;
+}
+[data-phase='awake'] .cub .window {
+  stroke: #fff;
+}
+[data-phase='awake'] .cub .cub-sun {
+  transform: none;
+}
+[data-phase='awake'] .cub :is(.stars, .cub-moon, .letters, .noise, .eyes-shut, .mouth-asleep) {
+  opacity: 0;
+  animation: none;
+}
+[data-phase='awake'] .cub .quilt {
+  opacity: 0;
+  transform: translateY(40px) scaleY(0.3);
+  animation: none;
+}
+[data-phase='awake'] .cub .torso {
+  transform: none;
+}
+[data-phase='awake'] .cub .head {
+  transform: translateY(-46px);
+}
+[data-phase='awake'] .cub :is(.eyes-open, .mouth-awake) {
+  opacity: 1;
+}
+[data-phase='awake'] .cub .eyes-open {
+  transform-origin: 240px 212px;
+  animation: cub-blink 1.3s 0.5s;
+}
+[data-phase='awake'] .cub .paw-right,
+[data-phase='awake'] .cub .toes path {
+  opacity: 0;
+}
+[data-phase='awake'] .cub .wave {
+  opacity: 1;
+  transform-origin: 306px 284px;
+  animation: cub-wave 0.5s 0.5s ease-in-out infinite alternate;
+}
+[data-phase='awake'] .cub :is(.clock, .ear-left) {
+  animation: none;
+}
+
+@keyframes wake-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wake-out {
+  to {
+    opacity: 0;
+    transform: translateY(-3%);
+  }
+}
+@keyframes cub-twinkle {
+  from {
+    opacity: 0.45;
+  }
+}
+@keyframes cub-breath {
+  50% {
+    transform: scale(1.02, 1.07);
+  }
+}
+@keyframes cub-tail {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes cub-ear {
+  0%,
+  88%,
+  100% {
+    transform: none;
+  }
+  91%,
+  97% {
+    transform: rotate(-13deg);
+  }
+  94% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes cub-letter {
+  0% {
+    opacity: 0;
+    transform: translate(-10px, 16px);
+  }
+  40%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -16px);
+  }
+}
+@keyframes cub-ring {
+  0%,
+  52%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12%,
+  20%,
+  28%,
+  36%,
+  44% {
+    transform: rotate(-7deg);
+  }
+  8%,
+  16%,
+  24%,
+  32%,
+  40%,
+  48% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes cub-noise {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  45% {
+    opacity: 1;
+  }
+}
+@keyframes cub-peek {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  52%,
+  90% {
+    opacity: 1;
+  }
+}
+@keyframes cub-blink {
+  0%,
+  30%,
+  60%,
+  100% {
+    transform: none;
+  }
+  15%,
+  45% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes cub-wave {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
