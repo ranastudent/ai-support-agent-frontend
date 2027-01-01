@@ -17,7 +17,8 @@ import { ReportPage } from './reports/ReportPage';
 import { JoinPage } from './team/JoinPage';
 import { TeamPage } from './team/TeamPage';
 import { TeachPage } from './teaching/TeachPage';
-import { ThemeSwitch } from './theme/ThemeSwitch';
+import { TryPage } from './try/TryChat';
+import { SiteHead } from './ui/SiteHead';
 import { UsagePage } from './usage/UsagePage';
 import { HomePage } from './home/HomePage';
 import { PrivacyPage } from './privacy/PrivacyPage';
@@ -30,8 +31,9 @@ export function App() {
       <WakeScene />
       <div className="scallops" aria-hidden="true" />
       <Routes>
-        <Route index element={<HomePage />} />
         <Route element={<PlainLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="chat" element={<TryPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="join" element={<JoinPage />} />
@@ -70,13 +72,7 @@ export function App() {
 function PlainLayout() {
   return (
     <>
-      <header className="plain-head">
-        <Link to="/" className="brand">
-          <img src="/favicon.svg" alt="" width="28" height="28" />
-          AI Support Agent
-        </Link>
-        <ThemeSwitch />
-      </header>
+      <SiteHead />
       <Outlet />
     </>
   );

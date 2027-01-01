@@ -498,7 +498,9 @@ it('plays the example on the start page without calling the server', async () =>
   await act(() => vi.advanceTimersByTimeAsync(1000));
   const sheet = screen.getByRole('article', { name: /^Document: Delivery/ });
   expect(within(sheet).getByText(/130 taka/).tagName).toBe('MARK');
-  fireEvent.click(screen.getByRole('button', { name: 'Do you sell coffee beans?' }));
+  // The live chat above it offers the same question.
+  const saved = within(screen.getByRole('region', { name: 'Real answers, saved' }));
+  fireEvent.click(saved.getByRole('button', { name: 'Do you sell coffee beans?' }));
   await act(() => vi.advanceTimersByTimeAsync(1000));
   expect(sheet.querySelector('mark')).toBeNull();
   expect(screen.getByText(/the team will get back to you/)).toBeVisible();
