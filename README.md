@@ -196,7 +196,7 @@ The APK shows the same live site, so both always have the newest version. How it
 
 | Address                                                                           | Who can open it |
 | --------------------------------------------------------------------------------- | --------------- |
-| `/`, `/privacy`, `/shop.html`, `/try.html`                                        | Everyone        |
+| `/`, `/chat`, `/about`, `/privacy`, `/shop.html`, `/try.html`                     | Everyone        |
 | `/signup`, `/login`                                                               | Visitors        |
 | `/join`                                                                           | Invited people  |
 | `/dashboard`, and `conversations`, `tickets`, `orders` under it                   | Support staff   |

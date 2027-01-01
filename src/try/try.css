@@ -1,0 +1,71 @@
+.try {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  scroll-margin-top: 1rem;
+}
+
+.page .try,
+.home > .try:first-of-type:last-child {
+  margin-top: 0;
+}
+
+.try-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  padding: 0;
+  margin: 1rem 0;
+  list-style: none;
+}
+
+.try .try-questions li {
+  margin: 0;
+}
+
+.try-chat {
+  display: grid;
+  height: 34rem;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: 0 12px 40px rgb(34 16 71 / 0.16);
+}
+
+.try-chat iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.try-start {
+  display: grid;
+  gap: 1.25rem;
+  align-content: center;
+  justify-items: center;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.try-bubble {
+  max-width: 18rem;
+  padding: 0.75rem 1rem;
+  margin: 0;
+  background: light-dark(var(--page), #30225f);
+  border-radius: 1.125rem 1.125rem 1.125rem 0.25rem;
+  animation: try-nod 4s ease-in-out infinite;
+}
+
+@keyframes try-nod {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (min-width: 52rem) {
+  .home .try {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    gap: 2.5rem;
+  }
+}
