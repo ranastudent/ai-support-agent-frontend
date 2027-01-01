@@ -30,16 +30,6 @@ a.brand {
   text-decoration: none;
 }
 
-.plain-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 0;
-}
-
 .narrow {
   max-width: 26rem;
 }

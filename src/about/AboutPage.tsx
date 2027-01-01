@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { APK } from '../pwa/install';
+import { TryChat } from '../try/TryChat';
 import './about.css';
 
 const CODE = [
@@ -17,6 +18,8 @@ export function AboutPage() {
         AI Support Agent answers the customers of a small shop. It reads the files of the shop,
         shows the line behind each answer, and calls a person when it is not sure.
       </p>
+
+      <TryChat />
 
       <section className="apk" aria-labelledby="apk-heading">
         <img src="/icons/app-192.png" alt="" width="88" height="88" />

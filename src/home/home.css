@@ -4,24 +4,10 @@
   padding: clamp(1.5rem, 5vw, 3.5rem) 1.25rem 4rem;
 }
 
-.home-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: clamp(2rem, 6vw, 4rem);
-}
-
 .home h1 {
   max-width: 20ch;
   font-size: clamp(2.5rem, 8vw, 4.75rem);
   line-height: 1.08;
-}
-
-.head-links {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
 }
 
 .hero {
@@ -201,19 +187,4 @@
   margin-top: 2rem;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
-}
-
-.head-links a {
-  white-space: nowrap;
-}
-
-@media (max-width: 30rem) {
-  .home-head .brand {
-    font-size: 1.0625rem;
-    line-height: 1.2;
-  }
-
-  .head-links {
-    gap: 0.625rem;
-  }
 }

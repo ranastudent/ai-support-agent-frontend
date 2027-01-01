@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/auth-context';
 import { ROLE_NAMES, useMay } from '../auth/rights';
 import { turnOffNotifications } from '../pwa/notifications';
@@ -87,6 +87,7 @@ export function DashboardLayout() {
                 {name}
               </NavLink>
             ))}
+            <Link to="/">Start page</Link>
           </div>
         </nav>
         <button
