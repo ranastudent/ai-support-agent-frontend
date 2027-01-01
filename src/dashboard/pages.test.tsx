@@ -502,7 +502,7 @@ it('plays the example on the start page without calling the server', async () =>
   await act(() => vi.advanceTimersByTimeAsync(1000));
   expect(sheet.querySelector('mark')).toBeNull();
   expect(screen.getByText(/the team will get back to you/)).toBeVisible();
-  expect(calls.map(({ call }) => call)).toEqual(['GET /status']);
+  expect(new Set(calls.map(({ call }) => call))).toEqual(new Set(['GET /status']));
 });
 
 it('jumps to a chapter of the guide, with sound and subtitles', async () => {

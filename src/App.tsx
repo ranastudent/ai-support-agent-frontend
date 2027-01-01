@@ -1,4 +1,5 @@
 import { Link, Outlet, Route, Routes } from 'react-router';
+import { AboutPage } from './about/AboutPage';
 import { AccountPage } from './account/AccountPage';
 import { AuthProvider } from './auth/AuthProvider';
 import { GuestOnly, LoggedInOnly, RoleOnly } from './auth/guards';
@@ -20,15 +21,18 @@ import { ThemeSwitch } from './theme/ThemeSwitch';
 import { UsagePage } from './usage/UsagePage';
 import { HomePage } from './home/HomePage';
 import { PrivacyPage } from './privacy/PrivacyPage';
+import { WakeScene } from './wake/WakeScene';
 import { WidgetPage } from './widget/WidgetPage';
 
 export function App() {
   return (
     <AuthProvider>
+      <WakeScene />
       <div className="scallops" aria-hidden="true" />
       <Routes>
         <Route index element={<HomePage />} />
         <Route element={<PlainLayout />}>
+          <Route path="about" element={<AboutPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="join" element={<JoinPage />} />
           <Route element={<GuestOnly />}>
