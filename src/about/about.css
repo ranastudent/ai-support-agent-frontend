@@ -1,0 +1,37 @@
+.about h2 {
+  margin-top: 2.25rem;
+}
+
+.about li {
+  margin: 0.5rem 0;
+}
+
+.apk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-bottom: 6px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.apk > div {
+  flex: 1 1 16rem;
+}
+
+.apk h2 {
+  margin: 0;
+}
+
+.apk p {
+  margin: 0.25rem 0 1rem;
+}
+
+.apk .hint {
+  min-height: 0;
+  margin: 0.75rem 0 0;
+}

@@ -24,6 +24,7 @@ export function HomePage() {
         </span>
         <span className="head-links">
           <ThemeSwitch />
+          <Link to="/about">About</Link>
           <Link to={isGuest ? '/login' : '/dashboard'}>{isGuest ? 'Log in' : 'Dashboard'}</Link>
         </span>
       </header>
@@ -84,7 +85,7 @@ export function HomePage() {
       </section>
       <StatusPanel />
       <footer className="home-foot">
-        <Link to="/privacy">Privacy policy</Link>
+        <Link to="/about">About and Android app</Link> · <Link to="/privacy">Privacy policy</Link>
       </footer>
     </main>
   );
