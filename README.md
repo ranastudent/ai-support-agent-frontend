@@ -254,4 +254,4 @@ The site serves the API under its own address: Render forwards `/api/*` to the b
 
 **Reduanul Islam**, junior backend / full-stack developer in Dhaka, Bangladesh
 
-[GitHub](https://github.com/ranastudent) · [LinkedIn](https://www.linkedin.com/in/reduanul-islam-801363295/)
+[GitHub](https://github.com/ranastudent)
